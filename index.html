@@ -503,7 +503,7 @@ ${ren?`<p>1.2. O MEMBRO já faz parte do grupo. Este contrato renova a sua parti
 
 <h3>2. O que o membro recebe</h3>
 <p>2.1. Durante a vigência, o MEMBRO tem acesso a: (a) o grupo no aplicativo próprio do The Group, com o grupo geral e os subgrupos por cidade; (b) os encontros mensais regionais, em formatos como jantar, almoço, charuto, kart ou golfe, com local, data e formato definidos pelo THE GROUP; (c) as edições da The House realizadas durante a vigência (hoje, duas por ano); (d) o podcast do The Group, com a possibilidade de participar como convidado, a critério da curadoria; (e) acompanhamento individual: um contato leve a cada 30 (trinta) dias e uma conversa de acompanhamento a cada 90 (noventa) dias; (f) convites para eventos de empresas parceiras, quando houver.</p>
-${ren?`<p>2.2. <b>Encontros presenciais.</b> O MEMBRO paga a própria parte em cada encontro mensal e o ingresso da The House, que é informado antes de cada edição. <b>A passagem, o deslocamento e a hospedagem ficam por conta do MEMBRO.</b></p>`:`<p>2.2. <b>Primeiro ano com tudo incluso.</b> No primeiro ano de contrato, os encontros presenciais são oferecidos com tudo incluso: na The House, ingresso, hospedagem, alimentação e bebida; nos encontros mensais, a refeição e a bebida do encontro. <b>A passagem, o deslocamento e a hospedagem nos encontros mensais ficam por conta do MEMBRO.</b> O tudo incluso vale enquanto o MEMBRO estiver com os pagamentos em dia.</p>`}
+${patro?`<p>2.2. <b>Encontros presenciais.</b> Esta vaga não tem o tudo incluso. Na The House, o MEMBRO não paga a entrada e tem a alimentação e a bebida servidas no evento. A hospedagem, o deslocamento e a própria parte nos encontros mensais ficam por conta do MEMBRO.</p>`:ren?`<p>2.2. <b>Encontros presenciais.</b> O MEMBRO paga a própria parte em cada encontro mensal e o ingresso da The House, que é informado antes de cada edição. <b>A passagem, o deslocamento e a hospedagem ficam por conta do MEMBRO.</b></p>`:`<p>2.2. <b>Primeiro ano com tudo incluso.</b> No primeiro ano de contrato, os encontros presenciais são oferecidos com tudo incluso: na The House, ingresso, hospedagem, alimentação e bebida; nos encontros mensais, a refeição e a bebida do encontro. <b>A passagem, o deslocamento e a hospedagem nos encontros mensais ficam por conta do MEMBRO.</b> O tudo incluso vale enquanto o MEMBRO estiver com os pagamentos em dia.</p>`}
 <p>2.3. Datas, cidades, formatos e o nome dos encontros e do podcast podem mudar ao longo do ano. O THE GROUP se compromete a realizar, durante a vigência, ao menos um encontro por mês e duas edições da The House por ano, avisando o MEMBRO com antecedência.</p>
 <p>2.4. <b>Convite de membro.</b> O THE GROUP pode oferecer ao MEMBRO, como benefício do grupo e não como direito deste contrato, a possibilidade de convidar uma pessoa do mercado para passar um período no grupo. As regras desse convite (quantidade, prazo, curadoria e termos do convidado) são definidas pelo THE GROUP e podem mudar a qualquer momento. Quem convida responde pelo convidado dentro do grupo. Se o convidado quebrar o sigilo ou as regras de conduta, o MEMBRO perde o direito de convidar.</p>
 
@@ -513,25 +513,30 @@ ${ren?`<p>2.2. <b>Encontros presenciais.</b> O MEMBRO paga a própria parte em c
 <p>3.3. Nada neste contrato é oferta de investimento, participação societária ou promessa de retorno.</p>
 
 <h3>4. Vigência</h3>
-${ren?`<p>4.1. Este contrato vale por 12 (doze) meses, a partir de ${v(d.inicio&&dt(d.inicio))}, data em que termina o ciclo atual do MEMBRO.</p>`:`<p>4.1. Este contrato vale por 12 (doze) meses, a partir da data em que o THE GROUP confirmar o pagamento (ou o primeiro pagamento, quando o valor for pago em partes combinadas).</p>`}
+${patro?`<p>4.1. Este contrato vale por 12 (doze) meses, a partir da data em que o THE GROUP liberar o acesso do MEMBRO ao grupo, observada a cláusula 5.4.</p>`:ren?`<p>4.1. Este contrato vale por 12 (doze) meses, a partir de ${v(d.inicio&&dt(d.inicio))}, data em que termina o ciclo atual do MEMBRO.</p>`:`<p>4.1. Este contrato vale por 12 (doze) meses, a partir da data em que o THE GROUP confirmar o pagamento (ou o primeiro pagamento, quando o valor for pago em partes combinadas).</p>`}
 
 <h3>5. Valor e forma de pagamento</h3>
 <p>5.1. O valor deste contrato é de <b>${brl(anual)}${extenso(anual)}</b> pelo período de 12 (doze) meses.</p>
-<p>5.2. O pagamento pode ser feito por um destes meios: (a) Pix ou transferência bancária, à vista ou em partes combinadas; (b) link de pagamento, no cartão de crédito, à vista ou parcelado, conforme as condições da plataforma; (c) criptomoeda; (d) Payoneer; (e) LootRush.</p>
+${patro?`<p>5.2. Esta vaga é paga pela RESPONSÁVEL FINANCEIRA, que é patrocinadora do The Group. O valor da cláusula 5.1 já está incluído na cota do contrato de patrocínio dela. O MEMBRO não paga nada por esta vaga.</p>
+<p>5.3. Este contrato não gera cobrança nem nota fiscal própria. A nota fiscal é emitida uma única vez, em nome da RESPONSÁVEL FINANCEIRA, pelo valor do contrato de patrocínio.</p>
+<p>5.4. A vaga vale enquanto o contrato de patrocínio da RESPONSÁVEL FINANCEIRA estiver ativo, dentro do prazo da cláusula 4.1. Se o patrocínio terminar antes, o THE GROUP avisa o MEMBRO e oferece a ele continuar no grupo pagando a própria vaga. Se o MEMBRO não aceitar, deixa o grupo, sem multa e sem dívida.</p>
+<p>5.5. A RESPONSÁVEL FINANCEIRA não recebe dados do MEMBRO nem acesso ao grupo por pagar a vaga. O MEMBRO segue todas as regras do grupo como qualquer outro membro.</p>`:`<p>5.2. O pagamento pode ser feito por um destes meios: (a) Pix ou transferência bancária, à vista ou em partes combinadas; (b) link de pagamento, no cartão de crédito, à vista ou parcelado, conforme as condições da plataforma; (c) criptomoeda; (d) Payoneer; (e) LootRush.</p>
 <p>5.3. O meio e as condições do pagamento foram combinados entre as partes antes deste aceite: ${v(meioTxt(d.meio))}, ${v(d.condicoes)}.</p>
 <p>5.4. No parcelamento pelo link de pagamento, as parcelas são cobradas pela plataforma no cartão do MEMBRO. Os juros e encargos do parcelamento, quando houver, ficam por conta do MEMBRO.</p>
 <p>5.5. Nos pagamentos em criptomoeda ou em moeda estrangeira, vale a cotação do dia do pagamento, e o valor recebido pelo THE GROUP precisa corresponder ao valor em reais da cláusula 5.1.</p>
-<p>5.6. O THE GROUP emite nota fiscal de serviço do valor recebido, em nome ${pj?'da RESPONSÁVEL FINANCEIRA, enviada ao e-mail '+v(d.emailnf):'do MEMBRO, enviada ao e-mail '+v(d.email)}.</p>
-${patro?`<p>5.7. O valor da cláusula 5.1 é pago pela RESPONSÁVEL FINANCEIRA, que é patrocinadora do The Group, dentro do contrato de patrocínio dela. O MEMBRO não paga nada no primeiro ano. A nota fiscal sai em nome da RESPONSÁVEL FINANCEIRA. O MEMBRO assina este contrato e segue todas as regras do grupo como qualquer outro membro. O patrocinador não recebe dados do MEMBRO nem acesso ao grupo por pagar a vaga.</p>`:''}
+<p>5.6. O THE GROUP emite nota fiscal de serviço do valor recebido, em nome ${pj?'da RESPONSÁVEL FINANCEIRA, enviada ao e-mail '+v(d.emailnf):'do MEMBRO, enviada ao e-mail '+v(d.email)}.</p>`}
 
-<div class="dest">
+${patro?`<div class="dest">
+<h3 style="margin-top:0">6. Atraso no pagamento</h3>
+<p style="margin:0">6.1. O MEMBRO não responde pelo pagamento desta vaga. Um atraso da RESPONSÁVEL FINANCEIRA é tratado no contrato de patrocínio, e o efeito dele sobre a vaga segue a cláusula 5.4.</p>
+</div>`:`<div class="dest">
 <h3 style="margin-top:0">6. Atraso no pagamento</h3>
 <p>6.1. Se algum pagamento combinado na cláusula 5.3 não for feito na data, o valor em atraso tem multa de 2% (dois por cento) e juros de 1% (um por cento) ao mês.</p>
 <p>6.2. Há tolerância de 5 (cinco) dias depois da data combinada, sem suspensão do acesso.</p>
 <p>6.3. Depois de 15 (quinze) dias de atraso, o acesso ao aplicativo e aos encontros fica suspenso até o pagamento. A suspensão não interrompe a contagem do prazo do contrato.</p>
 <p>6.4. Depois de 60 (sessenta) dias de atraso, o THE GROUP pode encaminhar a dívida para cobrança, extrajudicial ou judicial, e encerrar o contrato nos termos da cláusula 10.</p>
 <p style="margin:0">6.5. Antes de suspender o acesso, o THE GROUP avisa o MEMBRO pelo e-mail ou telefone informados neste contrato.</p>
-</div>
+</div>`}
 
 <h3>7. Confidencialidade e sigilo absoluto</h3>
 <p>7.1. Tudo o que circula no grupo é confidencial: informações, estratégias, métricas, números de faturamento, telas compartilhadas, contatos e conversas, seja no aplicativo, no podcast antes da publicação ou nos encontros presenciais.</p>
@@ -553,15 +558,19 @@ ${patro?`<p>5.7. O valor da cláusula 5.1 é pago pela RESPONSÁVEL FINANCEIRA, 
 <p>9.2. Entra uma pessoa por empresa. A entrada de sócio da mesma operação depende de aprovação prévia da curadoria e de contrato próprio.</p>
 
 <h3>10. Saída e encerramento do contrato</h3>
-<p>10.1. <b>Direito de arrependimento.</b> O MEMBRO pode desistir deste contrato em até 7 (sete) dias contados do aceite, por e-mail para contato@ogrupo.com.br, e recebe de volta todo o valor pago, conforme o artigo 49 do Código de Defesa do Consumidor.</p>
+${patro?`<p>10.1. <b>Direito de arrependimento.</b> O MEMBRO pode desistir deste contrato em até 7 (sete) dias contados do aceite, por e-mail para contato@ogrupo.com.br, conforme o artigo 49 do Código de Defesa do Consumidor.</p>
+<div class="dest"><p style="margin:0">10.2. <b>Saída pelo MEMBRO.</b> Passado o prazo de arrependimento, o MEMBRO pode deixar o grupo a qualquer momento, avisando por escrito, sem multa e sem dívida. A vaga não passa para outra pessoa por escolha do MEMBRO.</p></div>
+<p>10.3. <b>Exclusão por conduta.</b> O THE GROUP pode encerrar este contrato se o MEMBRO descumprir as regras de confidencialidade ou de conduta (cláusulas 7 e 8).</p>
+<p>10.4. <b>Fim do patrocínio.</b> Se o contrato de patrocínio da RESPONSÁVEL FINANCEIRA terminar, vale a cláusula 5.4.</p>
+`:`<p>10.1. <b>Direito de arrependimento.</b> O MEMBRO pode desistir deste contrato em até 7 (sete) dias contados do aceite, por e-mail para contato@ogrupo.com.br, e recebe de volta todo o valor pago, conforme o artigo 49 do Código de Defesa do Consumidor.</p>
 <div class="dest"><p style="margin:0">10.2. <b>Saída pelo MEMBRO.</b> Passado o prazo de arrependimento, o MEMBRO pode deixar o grupo a qualquer momento, avisando por escrito. Não há devolução de valores já pagos, e os pagamentos combinados na cláusula 5.3 que ainda faltarem continuam devidos.</p></div>
 <p>10.3. <b>Exclusão por conduta.</b> O THE GROUP pode encerrar este contrato se o MEMBRO descumprir as regras de confidencialidade ou de conduta (cláusulas 7 e 8). Nesse caso, não há devolução de valores pagos, e os pagamentos combinados que ainda faltarem continuam devidos.</p>
 <p>10.4. <b>Encerramento por falta de pagamento.</b> Com o atraso previsto na cláusula 6.4, o THE GROUP pode encerrar o contrato e cobrar os valores em aberto.</p>
-<p>10.5. Quem cumpre as regras fica no grupo até o fim do contrato, mesmo que tenha deixado o mercado ou esteja sem resultado.</p>
+`}<p>10.5. Quem cumpre as regras fica no grupo até o fim do contrato, mesmo que tenha deixado o mercado ou esteja sem resultado.</p>
 
 <div class="dest">
 <h3 style="margin-top:0">11. Renovação</h3>
-<p>11.1. Ao fim dos 12 (doze) meses, o MEMBRO pode renovar por mais 12 (doze) meses, pelo valor de <b>${brl(renov)}${extenso(renov)}</b>, pago por um dos meios da cláusula 5.2.</p>
+<p>11.1. Ao fim dos 12 (doze) meses, o MEMBRO pode renovar por mais 12 (doze) meses, pelo valor de <b>${brl(renov)}${extenso(renov)}</b>, ${patro?'pago pelo próprio MEMBRO, por um dos meios aceitos pelo THE GROUP':'pago por um dos meios da cláusula 5.2'}.</p>
 <p>11.2. Pelo menos 60 (sessenta) dias antes do fim da vigência, o THE GROUP envia ao MEMBRO um resumo do seu ano no grupo e as condições da renovação.</p>
 <p>11.3. <b>A renovação só vale se o MEMBRO confirmar e fizer o pagamento combinado.</b> Nenhum valor é cobrado sozinho. Quem não confirmar até o fim da vigência deixa o grupo quando o contrato acabar, sem multa e sem dívida.</p>
 <p>11.4. Na renovação, os encontros presenciais não têm tudo incluso: o MEMBRO paga a própria parte em cada encontro e o ingresso da The House, que é informado antes de cada edição.</p>
@@ -1132,9 +1141,9 @@ const ehRenov=()=>C&&C.tipo==='renovacao';
 const marca=()=>conv()?'The Group · Termos do convidado':patro()?tp('brand'):ehRenov()?'The Group · Contrato de renovação':'The Group · Contrato de adesão';
 function resumo(c){
   return `
-    <div><div class="k">Valor do contrato</div><div class="v">${brl(c.anual)}</div><div class="s">${c.patro?'Pago pelo patrocinador no primeiro ano':c.meio?`${esc(meioTxt(c.meio).replace(/^./,x=>x.toUpperCase()))}: ${esc(c.condicoes)}`:'Condições combinadas com o The Group'}</div></div>
-    <div><div class="k">Vigência</div><div class="v">12 meses</div><div class="s">${ehRenov()&&D.inicio?`${esc(dt(D.inicio))} a ${esc(dt(fimVig(D.inicio)))}`:'A partir da confirmação do pagamento'}</div></div>
-    ${ehRenov()?`<div><div class="k">Encontros</div><div class="v">Você paga a sua parte</div><div class="s">Em cada encontro mensal, e o ingresso da The House é informado antes de cada edição</div></div>`:`<div><div class="k">Primeiro ano</div><div class="v">Tudo incluso</div><div class="s">The House com hospedagem e refeição nos encontros mensais. A passagem fica com você</div></div>`}
+    <div><div class="k">Valor do contrato</div><div class="v">${brl(c.anual)}</div><div class="s">${c.patro?'Pago pelo patrocinador, dentro da cota dele. Você não paga nada por esta vaga':c.meio?`${esc(meioTxt(c.meio).replace(/^./,x=>x.toUpperCase()))}: ${esc(c.condicoes)}`:'Condições combinadas com o The Group'}</div></div>
+    <div><div class="k">Vigência</div><div class="v">12 meses</div><div class="s">${ehRenov()&&D.inicio?`${esc(dt(D.inicio))} a ${esc(dt(fimVig(D.inicio)))}`:c.patro?'A partir da liberação do seu acesso, enquanto o patrocínio estiver ativo':'A partir da confirmação do pagamento'}</div></div>
+    ${c.patro?`<div><div class="k">Encontros</div><div class="v">Sem tudo incluso</div><div class="s">Na The House você não paga a entrada. Hospedagem, deslocamento e a sua parte nos encontros mensais ficam com você</div></div>`:ehRenov()?`<div><div class="k">Encontros</div><div class="v">Você paga a sua parte</div><div class="s">Em cada encontro mensal, e o ingresso da The House é informado antes de cada edição</div></div>`:`<div><div class="k">Primeiro ano</div><div class="v">Tudo incluso</div><div class="s">The House com hospedagem e refeição nos encontros mensais. A passagem fica com você</div></div>`}
     <div><div class="k">Renovação</div><div class="v">${brl(c.renov)}</div><div class="s">Só se você confirmar e pagar. Nada é cobrado sozinho</div></div>`;
 }
 function registroHtml(r,enReg=false){
@@ -1218,7 +1227,7 @@ function renderContrato(manter=false){
   $('#anuBox').classList.toggle('hide',!CV);
   if(CV){ $('#caixasCard').innerHTML=caixasC(); $('#corrigir').textContent='Corrigir meus dados'; $('#aceitar').textContent='Aceitar os termos'; $('#contrato').previousElementSibling.textContent='Termos'; }
   else if(P){ const marcados=$$('.ck').filter(x=>x.checked).map(x=>x.value); $('#caixasCard').innerHTML=caixasP(); $$('.ck').forEach(x=>x.checked=marcados.includes(x.value)); $('#imgCard').classList.add('hide'); textosMembroP(); }
-  else $$('.vRenov').forEach(e=>e.textContent=brl(c.renov));
+  else { $$('.vRenov').forEach(e=>e.textContent=brl(c.renov)); const sa=document.querySelector('.ck[value="saida e atraso"]'); if(sa&&c.patro) sa.nextElementSibling.innerHTML='Entendi a regra de <b>saída</b> e a do <b>patrocínio</b>.<small>Esta vaga é paga pelo patrocinador. Eu não pago nada por ela e posso sair quando quiser, sem multa. Se o patrocínio acabar, posso continuar pagando a minha vaga ou deixar o grupo.</small>'; }
   $('#emailMask').textContent=(P?D.rep_email:D.email)||'';
   $('#corrigir').classList.toggle('hide',!(C.modo==='membro'&&C.status==='preenchido'));
   if(C.status==='aceito'||C.status==='pago'){ mostraFeito({aceito_em:C.aceito_em,sha256:C.sha256,aceite:C.aceite}); lido=true; return; }
