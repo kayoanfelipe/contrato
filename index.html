@@ -135,6 +135,8 @@ input[type=text],input[type=email],input[type=date],input[type=number],select,te
 .seg input,.opt input,.check input,.same input{accent-color:var(--ink)}
 /* Sem sobretítulo (decisão do Kayoan, 04/12/2026): fica só o símbolo acima do título. */
 .wrap>.brand{font-size:0;letter-spacing:0;line-height:0}
+/* Tela de link inválido: sem "The Group" em cima da mensagem (Kayoan, 04/12/2026). */
+#invalido .brand{display:none}
 .wrap>.brand::before{margin-bottom:20px}
 .linkbox{font-size:14px}
 .banner{font-size:14px}
