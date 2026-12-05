@@ -113,9 +113,14 @@ textarea.msg{width:100%;font:inherit;font-size:13px;padding:10px 12px;border:1px
 .pdfdoc .contract{max-height:none;overflow:visible;font-size:11.5px;color:#333}
 .pdfdoc .reg{background:#f7f7f5}
 .pdfdoc p,.pdfdoc .dest{page-break-inside:avoid}
-.langsw{position:fixed;top:14px;right:14px;z-index:20;display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.langsw button{appearance:none;border:0;background:transparent;font:inherit;font-size:12px;font-weight:600;letter-spacing:.06em;padding:6px 12px;border-radius:999px;cursor:pointer;color:var(--muted)}
-.langsw button.cur{background:var(--dark);color:var(--on-dark)}
+/* Pílula PT | EN (05/12/2026): ativo em Carbon com letra Cloud, o outro em Chumbo; o fundo desliza em 220 ms. */
+.langsw{position:fixed;top:14px;right:14px;z-index:20;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.langsw i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:#111111;transition:transform .22s cubic-bezier(.4,0,.2,1)}
+.langsw[data-l="en"] i{transform:translateX(100%)}
+.langsw button{position:relative;z-index:1;appearance:none;border:0;background:transparent;font:inherit;font-size:12px;font-weight:600;letter-spacing:.06em;padding:6px 12px;border-radius:999px;cursor:pointer;color:#535457;transition:color .22s}
+.langsw button.cur{color:#f5f5f5;cursor:default}
+@media (prefers-reduced-motion:reduce){.langsw i,.langsw button{transition:none}}
+.langsw.parado i,.langsw.parado button{transition:none}
 .langon .wrap>.brand{padding-right:92px}
 .trad{font-size:12.5px;color:var(--ink-2);background:var(--soft,#f7f7f5);border-radius:10px;padding:12px 14px;margin:0 0 16px}
 .contract p.na{color:var(--muted)}
@@ -296,7 +301,10 @@ input[readonly]{background:var(--warm)}
     <h2>Seus dados</h2>
     <div class="grid">
       <div class="full"><label class="f" for="c_nome">Nome completo <i>*</i></label><input type="text" id="c_nome" name="nome" autocomplete="name" placeholder="Como está no documento"><div class="ferr"></div></div>
-      <div><label class="f" for="c_cpf">CPF <i>*</i></label><input type="text" id="c_cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00"><div class="ferr"></div></div>
+      <div class="full"><label class="f" id="c_docTl">Documento <i>*</i></label><div class="seg" id="c_docT"><label><input type="radio" name="doctipo" value="cpf" checked> <span id="c_docT1">CPF (Brasil)</span></label><label><input type="radio" name="doctipo" value="passaporte"> <span id="c_docT2">Passaporte (fora do Brasil)</span></label></div></div>
+      <div id="c_cpfW"><label class="f" for="c_cpf">CPF <i>*</i></label><input type="text" id="c_cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00"><div class="ferr"></div></div>
+      <div id="c_docW" class="hide"><label class="f" for="c_doc">Número do passaporte <i>*</i></label><input type="text" id="c_doc" name="doc" autocomplete="off"><div class="ferr"></div></div>
+      <div id="c_paisW" class="hide"><label class="f" for="c_pais">País do passaporte <i>*</i></label><input type="text" id="c_pais" name="pais" autocomplete="country-name"><div class="ferr"></div></div>
       <div><label class="f" for="c_email">E-mail <i>*</i></label><input type="email" id="c_email" name="email" autocomplete="email"><div class="ferr"></div></div>
       <div><label class="f" for="c_tel">Celular (WhatsApp) <i>*</i></label><input type="text" id="c_tel" name="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"><div class="ferr"></div></div>
     </div>
@@ -379,7 +387,7 @@ input[readonly]{background:var(--warm)}
   </div>
 </div>
 
-<div class="langsw hide noprint" id="langSw" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button></div>
+<div class="langsw hide noprint" id="langSw" role="group" aria-label="Idioma / Language"><i aria-hidden="true"></i><button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button></div>
 <div class="toast hide" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -1078,41 +1086,86 @@ const conv=()=>C&&C.publico==='convidado';
 const fimConv=iso=>{ if(!iso) return ''; const d=new Date(iso+'T12:00:00'); d.setMonth(d.getMonth()+3); return d.toISOString().slice(0,10); };
 const formC=$('#formC');
 formC.cpf.addEventListener('input',e=>{ e.target.value=masks.cpf(e.target.value); });
-formC.tel.addEventListener('input',e=>{ e.target.value=masks.tel(e.target.value); });
+formC.tel.addEventListener('input',e=>{ if(!estrC()) e.target.value=masks.tel(e.target.value); });
+/* Convidado de fora do Brasil: passaporte e país no lugar do CPF; celular sem a máscara brasileira. */
+const estrC=()=>formC.doctipo.value==='passaporte';
+function docC(){ const e=estrC(); $('#c_cpfW').classList.toggle('hide',e); $('#c_docW').classList.toggle('hide',!e); $('#c_paisW').classList.toggle('hide',!e);
+  formC.tel.placeholder=e?tc('+1 415 555 0123','+1 415 555 0123'):'(00) 00000-0000'; [formC.cpf,formC.doc,formC.pais].forEach(clearErr); }
+$$('#formC input[name=doctipo]').forEach(r=>r.addEventListener('change',docC));
 formC.addEventListener('input',e=>{ if(e.target.classList.contains('bad')) clearErr(e.target); });
 function validarC(){
   const f=formC, erros=[];
   const req=(k,msg)=>{ if(!String(f[k].value).trim()){ setErr(f[k],msg); erros.push(f[k]); return false; } clearErr(f[k]); return true; };
-  req('nome','Coloque o nome completo.');
-  if(req('cpf','Coloque o CPF.') && !cpfOk(f.cpf.value)){ setErr(f.cpf,'Esse CPF não é válido. Confira os números.'); erros.push(f.cpf); }
-  if(req('email','Coloque o e-mail.') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value)){ setErr(f.email,'Esse e-mail parece incompleto.'); erros.push(f.email); }
-  if(req('tel','Coloque o celular.') && digits(f.tel.value).length<10){ setErr(f.tel,'Coloque o DDD e o número.'); erros.push(f.tel); }
-  if(erros.length){ erros[0].scrollIntoView({behavior:'smooth',block:'center'}); erros[0].focus({preventScroll:true}); toast(erros.length===1?'Falta 1 campo.':`Faltam ${erros.length} campos.`); return false; }
+  req('nome',tc('Coloque o nome completo.','Please enter your full name.'));
+  if(estrC()){
+    if(req('doc',tc('Coloque o número do passaporte.','Please enter your passport number.')) && String(f.doc.value).replace(/[^a-z0-9]/gi,'').length<5){ setErr(f.doc,tc('Confira o número do passaporte.','Please check your passport number.')); erros.push(f.doc); }
+    req('pais',tc('Coloque o país do passaporte.','Please enter the country that issued your passport.'));
+  } else if(req('cpf',tc('Coloque o CPF.','Please enter your CPF.')) && !cpfOk(f.cpf.value)){ setErr(f.cpf,tc('Esse CPF não é válido. Confira os números.',"This CPF isn't valid. Please check the numbers.")); erros.push(f.cpf); }
+  if(req('email',tc('Coloque o e-mail.','Please enter your email.')) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value)){ setErr(f.email,tc('Esse e-mail parece incompleto.','This email looks incomplete.')); erros.push(f.email); }
+  if(req('tel',tc('Coloque o celular.','Please enter your mobile number.')) && digits(f.tel.value).length<10){ setErr(f.tel,estrC()?tc('Coloque o número com o código do país.','Please enter the number with the country code.'):tc('Coloque o DDD e o número.','Please enter the area code and number.')); erros.push(f.tel); }
+  if(erros.length){ erros[0].scrollIntoView({behavior:'smooth',block:'center'}); erros[0].focus({preventScroll:true}); toast(erros.length===1?tc('Falta 1 campo.','1 field missing.'):tc(`Faltam ${erros.length} campos.`,`${erros.length} fields missing.`)); return false; }
   return true;
 }
 function renderFormC(){
   show('preencherC');
   formC.reset(); $$('#formC .bad').forEach(clearErr);
   const d=C.dados||{nome:C.nome||'',tel:C.telefone||''};
-  for(const k in d){ const el=formC.elements[k]; if(el) el.value=d[k]; }
-  $('#saudC').textContent=`${(C.nome||'').split(' ')[0]}, faltam só os seus dados.`;
-  $('#totalC').innerHTML=`Convite de <b>${esc(C.convidado_por_nome||'')}</b>, por 3 meses: de <b>${esc(dt(C.inicio))}</b> a <b>${esc(dt(fimConv(C.inicio)))}</b>.<br>O convite é gratuito.`;
+  for(const k in d){ const el=formC.elements[k]; if(el&&el.type!=='radio') el.value=d[k]; }
+  formC.doctipo.value=d.estrangeiro?'passaporte':'cpf'; docC();
+  textosFormC();
   window.scrollTo(0,0);
 }
 $('#verContratoC').onclick=async()=>{
   if(!validarC()) return;
-  const b=$('#verContratoC'); b.disabled=true; b.textContent='Salvando…';
-  try{ const d=Object.fromEntries(new FormData(formC)); Object.keys(d).forEach(k=>d[k]=String(d[k]).trim()); await rpc('preencher_contrato',{p_token:TOKEN,p_dados:d}); fn('avisar').catch(()=>{}); await carregar(); }
+  const b=$('#verContratoC'); b.disabled=true; b.textContent=tc('Salvando…','Saving…');
+  try{ const d=Object.fromEntries(new FormData(formC)); Object.keys(d).forEach(k=>d[k]=String(d[k]).trim());
+    if(d.doctipo==='passaporte'){ d.estrangeiro='1'; delete d.cpf; } else { delete d.doc; delete d.pais; } delete d.doctipo;
+    await rpc('preencher_contrato',{p_token:TOKEN,p_dados:d}); fn('avisar').catch(()=>{}); await carregar(); }
   catch(e){ toast(e.message); }
-  b.disabled=false; b.textContent='Ver os termos';
+  b.disabled=false; b.textContent=tc('Ver os termos','See the terms');
 };
+const enC=()=>conv()&&LANG==='en';
+const tc=(pt,en)=>enC()?en:pt;
+function textosFormC(){
+  const p=$('#preencherC');
+  p.querySelector('.brand').textContent=tc('The Group · Seus dados','The Group · Your details');
+  $('#saudC').textContent=tc(`${(C.nome||'').split(' ')[0]}, faltam só os seus dados.`,`${(C.nome||'').split(' ')[0]}, we just need your details.`);
+  p.querySelector('.lead').innerHTML=tc('Leva um minuto. Com esses dados a gente monta os seus termos de convidado, e você revisa tudo antes de aceitar. Os campos com <span style="color:var(--gold)">*</span> são obrigatórios.',
+    'It takes about a minute. We use these details to put together your guest terms, and you review everything before accepting. Fields marked <span style="color:var(--gold)">*</span> are required.');
+  const h=p.querySelectorAll('.card h2'); h[0].textContent=tc('Seus dados','Your details'); h[1].textContent=tc('O convite','The invitation');
+  const L=(id,pt,en)=>{ const l=p.querySelector(`label[for=${id}]`); if(l) l.firstChild.textContent=tc(pt,en)+' '; };
+  L('c_nome','Nome completo','Full name'); L('c_cpf','CPF','CPF (Brazilian taxpayer ID)'); L('c_email','E-mail','Email'); L('c_tel','Celular (WhatsApp)','Mobile (WhatsApp)');
+  L('c_doc','Número do passaporte','Passport number'); L('c_pais','País do passaporte','Country of issue');
+  $('#c_docTl').firstChild.textContent=tc('Documento','ID document')+' '; $('#c_docT1').textContent=tc('CPF (Brasil)','CPF (Brazil)'); $('#c_docT2').textContent=tc('Passaporte (fora do Brasil)','Passport (outside Brazil)');
+  formC.nome.placeholder=tc('Como está no documento','As it appears on your ID'); formC.pais.placeholder=tc('Ex.: Estados Unidos','E.g. United States');
+  $('#totalC').innerHTML=tc(`Convite de <b>${esc(C.convidado_por_nome||'')}</b>, por 3 meses: de <b>${esc(dt(C.inicio))}</b> a <b>${esc(dt(fimConv(C.inicio)))}</b>.<br>O convite é gratuito.`,
+    `Invitation from <b>${esc(C.convidado_por_nome||'')}</b>, for 3 months: from <b>${esc(dtEn(C.inicio))}</b> to <b>${esc(dtEn(fimConv(C.inicio)))}</b>.<br>The invitation is free.`);
+  const b=$('#verContratoC'); if(!b.disabled) b.textContent=tc('Ver os termos','See the terms');
+}
+const dtEn=iso=>{ if(!iso) return ''; const d=new Date(String(iso).slice(0,10)+'T12:00:00'); return d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}); };
+function textosMembroC(){
+  $('#membro .brand').textContent=tc('The Group · Termos do convidado','The Group · Guest terms');
+  $('#leadM').textContent=tc('Leia com calma. Se tiver qualquer dúvida, fale com o Kayoan antes de aceitar.','Take your time reading. If you have any questions, talk to Kayoan before accepting.');
+  $('#corrigir').textContent=tc('Corrigir meus dados','Edit my details'); $('#sumT').textContent=tc('Resumo','Summary');
+  $('#contrato').previousElementSibling.textContent=tc('Termos','Terms');
+  if(!lido) $('#readHint').textContent=tc('Role até o fim para liberar o aceite.','Scroll to the end to unlock acceptance.'); else $('#readHint').textContent=tc('Termos lidos até o fim.',"You've read the terms to the end.");
+  const ic=$('#imgCard'); ic.querySelector('h2').textContent=tc('Uso de imagem','Use of image');
+  const qs=ic.querySelectorAll('p'); qs[0].textContent=tc('Você autoriza o uso da sua imagem captada nos encontros e no podcast para divulgação do The Group?','Do you authorize the use of your image captured at meetups and on the podcast to promote The Group?');
+  qs[1].textContent=tc('Você autoriza o The Group a anunciar a sua chegada ao grupo nas redes sociais, como convidado?','Do you authorize The Group to announce your arrival in the group on social media, as a guest?');
+  ic.querySelectorAll('.seg label').forEach(l=>{ const v=l.querySelector('input').value; l.lastChild.textContent=' '+(v==='Sim'?tc('Sim, autorizo','Yes, I authorize it'):tc('Não autorizo',"I don't authorize it")); });
+  $('#confT').textContent=tc('Confirmação','Confirmation');
+  $('#codTxt').firstChild.textContent=tc('Para confirmar que é você, mandamos um código de 6 dígitos para o seu e-mail ',"To confirm it's you, we'll send a 6-digit code to your email ");
+  $('#enviarCod').textContent=codPedido?tc('Reenviar código','Resend code'):tc('Enviar código','Send code');
+  if(!$('#aceitar').textContent.includes('…')) $('#aceitar').textContent=tc('Aceitar os termos','Accept the terms');
+  $('#aceHint').textContent=tc('Ao aceitar, registramos data, hora, IP, aparelho e uma cópia exata do texto. Depois é só baixar o PDF.','When you accept, we record the date, time, IP, device and an exact copy of the text, in Portuguese, which is the version that is accepted. Then you can download the PDF.');
+}
 function montarC(d){
   const fim=fimConv(d.inicio);
   return {html:`
 <h3 class="t">Termos de Participação do Convidado do The Group</h3>
 <p class="num">Termos nº ${esc(d.id)}</p>
 
-<p><b>THE GROUP LTDA</b>, inscrita no CNPJ sob o nº 68.185.930/0001-09, com sede em Florianópolis/SC, e-mail contato@ogrupo.com.br, daqui em diante chamada <b>THE GROUP</b>, e ${v(d.nome)}, inscrito(a) no CPF sob o nº ${v(d.cpf)}, e-mail ${v(d.email)}, telefone ${v(d.tel)}, daqui em diante chamado(a) <b>CONVIDADO</b>, aceitam estes termos.</p>
+<p><b>THE GROUP LTDA</b>, inscrita no CNPJ sob o nº 68.185.930/0001-09, com sede em Florianópolis/SC, e-mail contato@ogrupo.com.br, daqui em diante chamada <b>THE GROUP</b>, e ${v(d.nome)}, ${d.estrangeiro?`portador(a) do passaporte nº ${v(d.doc)}, emitido por ${v(d.pais)}`:`inscrito(a) no CPF sob o nº ${v(d.cpf)}`}, e-mail ${v(d.email)}, telefone ${v(d.tel)}, daqui em diante chamado(a) <b>CONVIDADO</b>, aceitam estes termos.</p>
 
 <h3>1. O convite</h3>
 <p>1.1. O CONVIDADO foi convidado por ${v(d.convidado_por_nome)}, membro do The Group, e aprovado pela curadoria do THE GROUP para passar 3 (três) meses no grupo.</p>
@@ -1171,7 +1224,78 @@ function montarC(d){
 <p>12.2. Fica eleito o foro da comarca de <b>Florianópolis/SC</b>.</p>
 <p>O CONVIDADO declara que leu estes termos e concorda com eles.</p>`};
 }
+function montarCen(d){
+  const fim=fimConv(d.inicio), de=x=>v(x&&dtEn(x));
+  return {html:`
+<p class="trad"><b>Translation for reading only.</b> The terms that are accepted and bind the parties are the Portuguese version, which you can read by switching to PT at the top of the page. In case of any difference between the two, the Portuguese version prevails.</p>
+<h3 class="t">The Group Guest Participation Terms</h3>
+<p class="num">Terms No. ${esc(d.id)}</p>
+
+<p><b>THE GROUP LTDA</b>, a Brazilian limited liability company enrolled in the CNPJ under No. 68.185.930/0001-09, headquartered in Florianópolis, Santa Catarina, Brazil, email contato@ogrupo.com.br, hereinafter <b>THE GROUP</b>, and ${v(d.nome)}, ${d.estrangeiro?`holder of passport No. ${v(d.doc)}, issued by ${v(d.pais)}`:`enrolled in the CPF (Brazilian taxpayer ID) under No. ${v(d.cpf)}`}, email ${v(d.email)}, phone ${v(d.tel)}, hereinafter the <b>GUEST</b>, accept these terms.</p>
+
+<h3>1. The invitation</h3>
+<p>1.1. The GUEST was invited by ${v(d.convidado_por_nome)}, a member of The Group, and approved by THE GROUP's curation team to spend 3 (three) months in the group.</p>
+<p>1.2. The invitation is free. The GUEST pays nothing to take part and does not become a member by accepting these terms.</p>
+
+<h3>2. What the invitation includes</h3>
+<p>2.1. During the 3 months, the GUEST has access to: (a) the group in The Group's app; (b) up to 3 (three) monthly meetups in their area, one a month, with the place, date and format set by THE GROUP.</p>
+<p>2.2. At meetups, the GUEST pays their own share, when there is a cost, and their own travel.</p>
+
+<h3>3. What is for members only</h3>
+<p>3.1. The invitation does not include The House, the members' all-inclusive package, accommodation, the podcast, promotion by The Group or Kayoan's one-on-one check-ins.</p>
+
+<h3>4. The guest's part</h3>
+<p>4.1. In return for the invitation, the GUEST agrees to contribute to the group: introduce themselves, share their view of the market and take part in the conversations.</p>
+<p>4.2. If the GUEST does not take part, THE GROUP may give them notice. If nothing changes after the notice, THE GROUP may end the invitation early.</p>
+
+<div class="dest">
+<h3 style="margin-top:0">5. Term</h3>
+<p>5.1. The invitation is valid from ${de(d.inicio)} to ${de(fim)} and ends automatically on that date, with no renewal and no charge. Access to the app ends at the end of the term.</p>
+<p style="margin:0">5.2. To stay in the group, the GUEST must apply for membership and meet the entry conditions in effect at the time. The invitation does not guarantee a spot, a price or any special condition.</p>
+</div>
+
+<h3>6. Confidentiality</h3>
+<p>6.1. Everything shared in the group is confidential: information, strategies, metrics, revenue figures, shared screens, contacts and conversations, in the app or at meetups.</p>
+<p>6.2. Recording, taking screenshots, photographing, filming or reproducing the group's conversations and content is prohibited without the prior written authorization of THE GROUP and the people involved.</p>
+<p>6.3. Disclosing to third parties who the members are, what each of them does or what they said is prohibited.</p>
+<p>6.4. Confidentiality applies during the invitation and for 5 (five) years after it ends.</p>
+<div class="dest"><p style="margin:0">6.5. <b>A breach of confidentiality ends the invitation immediately</b>, and the GUEST is liable for any losses and damages caused, under the law.</p></div>
+
+<h3>7. Conduct</h3>
+<p>7.1. Using the group, the meetups or members' contacts to pitch, offer products or services without being asked, prospect members or promote oneself is prohibited.</p>
+<p>7.2. The GUEST agrees to treat everyone with respect and not to act in bad faith against any member.</p>
+<p>7.3. Breaking these rules first leads to a warning. In case of serious misconduct, the invitation ends immediately.</p>
+<p>7.4. The GUEST is aware that the member who invited them vouches for them inside the group.</p>
+
+<h3>8. Image and announcement</h3>
+<p>8.1. THE GROUP only uses the GUEST's image, name and voice with the authorization selected when accepting these terms.</p>
+<p>8.2. The GUEST authorizes, or does not authorize, the free use of their image captured at meetups to promote The Group, as selected on acceptance.</p>
+<p>8.3. The GUEST authorizes, or does not authorize, THE GROUP to announce their arrival in the group on social media, as a guest, as selected on acceptance.</p>
+<p>8.4. These authorizations may be withdrawn at any time by email and apply to new content.</p>
+
+<h3>9. What The Group does not promise</h3>
+<p>9.1. The invitation provides access and time together. THE GROUP does not promise results, clients, deals or membership.</p>
+
+<h3>10. Leaving before the end of the term</h3>
+<p>10.1. The GUEST may end the invitation at any time by emailing contato@ogrupo.com.br.</p>
+<p>10.2. THE GROUP may end the invitation in the cases set out in clauses 4.2, 6.5 and 7.3.</p>
+<p>10.3. In any case, ending the invitation creates no cost for either party, and the confidentiality in clause 6 remains in effect.</p>
+
+<h3>11. Personal data</h3>
+<p>11.1. THE GROUP uses the GUEST's data only for curation, access to the group and organizing meetups, and does not share it with sponsors or partners.</p>
+<p>11.2. The GUEST may request access to, correction of or deletion of their data by emailing contato@ogrupo.com.br, under Brazilian Law No. 13,709/2018 (LGPD).</p>
+
+<h3>12. General provisions</h3>
+<p>12.1. These terms are accepted electronically, on this page, with confirmation by a code sent to the GUEST's email or mobile phone, under article 10, paragraph 2, of Brazilian Provisional Measure No. 2,200-2/2001.</p>
+<p>12.2. The courts of Florianópolis, Santa Catarina, Brazil, are chosen as the venue.</p>
+<p>The GUEST declares that they have read and agree to these terms.</p>`};
+}
 function resumoC(){
+  if(enC()) return `
+    <div><div class="k">Invited by</div><div class="v">${esc(C.convidado_por_nome||'')}</div><div class="s">Member of The Group</div></div>
+    <div><div class="k">Period</div><div class="v">3 months</div><div class="s">From ${esc(dtEn(C.inicio))} to ${esc(dtEn(fimConv(C.inicio)))}. Ends automatically</div></div>
+    <div><div class="k">Includes</div><div class="v">Group and meetups</div><div class="s">The app and up to 3 regional meetups, one a month. The House is for members only</div></div>
+    <div><div class="k">Cost</div><div class="v">Free</div><div class="s">At meetups you pay your own share and your travel</div></div>`;
   return `
     <div><div class="k">Convidado por</div><div class="v">${esc(C.convidado_por_nome||'')}</div><div class="s">Membro do The Group</div></div>
     <div><div class="k">Período</div><div class="v">3 meses</div><div class="s">De ${esc(dt(C.inicio))} a ${esc(dt(fimConv(C.inicio)))}. Termina sozinho</div></div>
@@ -1179,11 +1303,14 @@ function resumoC(){
     <div><div class="k">Valor</div><div class="v">Gratuito</div><div class="s">Nos encontros você paga a sua parte e o deslocamento</div></div>`;
 }
 function caixasC(){
-  const cx=[['inclui e prazo','Entendi o que o convite inclui, o que fica <b>só para os membros</b> e que ele <b>termina sozinho em 3 meses</b>.'],
+  const cx=enC()?[['inclui e prazo',"I understand what the invitation includes, what's <b>for members only</b>, and that it <b>ends automatically after 3 months</b>."],
+    ['sigilo e conduta','I agree to <b>strict confidentiality and the code of conduct</b>: no pitching and no self-promotion.'],
+    ['contribuir','I understand that my part is to <b>contribute to the group</b>.'],
+    ['li tudo',"I've read the full terms and <b>I agree to them</b>."]]:[['inclui e prazo','Entendi o que o convite inclui, o que fica <b>só para os membros</b> e que ele <b>termina sozinho em 3 meses</b>.'],
     ['sigilo e conduta','Concordo com o <b>sigilo absoluto e as regras de conduta</b>: sem pitch e sem autopromoção.'],
     ['contribuir','Entendi que a minha parte é <b>contribuir com o grupo</b>.'],
     ['li tudo','Li os termos inteiros e <b>concordo com eles</b>.']];
-  return `<h2>Antes de aceitar</h2>`+cx.map(([v_,t])=>`<label class="check"><input type="checkbox" class="ck" value="${v_}"><span>${t}</span></label>`).join('');
+  return `<h2>${tc('Antes de aceitar','Before you accept')}</h2>`+cx.map(([v_,t])=>`<label class="check"><input type="checkbox" class="ck" value="${v_}"><span>${t}</span></label>`).join('');
 }
 
 /* ---------- PÁGINA DO MEMBRO ---------- */
@@ -1201,9 +1328,22 @@ function resumo(c){
 }
 function registroHtml(r,enReg=false){
   const quando=new Date(r.aceito_em);
+  if(conv()&&enReg) return `
+    <div><span>Terms</span>${esc(C.numero)}</div>
+    <div><span>Accepted by</span>${esc(D.nome)} · ${D.estrangeiro?`passport ${esc(D.doc)} (${esc(D.pais)})`:`CPF ${esc(D.cpf)}`}</div>
+    <div><span>Invited by</span>${esc(C.convidado_por_nome||'')} · from ${esc(dtEn(C.inicio))} to ${esc(dtEn(fimConv(C.inicio)))}</div>
+    <div><span>Date and time</span>${quando.toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})} (Brasília time)</div>
+    <div><span>Confirmation</span>${(r.aceite?.confirmacao||'código por e-mail')==='código por e-mail'?'code sent by email':esc(r.aceite.confirmacao)}</div>
+    <div><span>IP</span>${esc(r.aceite?.ip||'')}</div>
+    <div><span>Device</span>${esc((r.aceite?.user_agent||'').slice(0,140))}</div>
+    <div><span>Use of image</span>${r.aceite?.imagem==='Sim'?'authorized':'not authorized'}</div>
+    <div><span>Arrival announcement</span>${r.aceite?.anuncio==='Sim'?'authorized':'not authorized'}</div>
+    <div><span>Highlighted clauses</span>what the invitation includes and its term, confidentiality and conduct, the guest's part: confirmed one by one</div>
+    <div><span>Text fingerprint (SHA-256)</span>${esc(r.sha256)}</div>
+    <div><span>Version accepted</span>Portuguese (the PDF has the accepted text)</div>`;
   if(conv()) return `
     <div><span>Termos</span>${esc(C.numero)}</div>
-    <div><span>Aceito por</span>${esc(D.nome)} · CPF ${esc(D.cpf)}</div>
+    <div><span>Aceito por</span>${esc(D.nome)} · ${D.estrangeiro?`passaporte ${esc(D.doc)} (${esc(D.pais)})`:`CPF ${esc(D.cpf)}`}</div>
     <div><span>Convidado por</span>${esc(C.convidado_por_nome||'')} · de ${esc(dt(C.inicio))} a ${esc(dt(fimConv(C.inicio)))}</div>
     <div><span>Data e hora</span>${quando.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})} (horário de Brasília)</div>
     <div><span>Confirmação</span>${esc(r.aceite?.confirmacao||'código por e-mail')}</div>
@@ -1257,35 +1397,37 @@ let REG=null;
 function mostraFeito(r){
   REG=r;
   $('#aceiteArea').classList.add('hide'); $('#feito').classList.remove('hide'); $('#corrigir').classList.add('hide');
-  $('#reg').innerHTML=registroHtml(r,en());
-  $('#feito h1').textContent=conv()?'Termos aceitos.':patro()?tp('aceito'):'Contrato aceito.';
+  $('#reg').innerHTML=registroHtml(r,en()||enC());
+  $('#feito h1').textContent=conv()?tc('Termos aceitos.','Terms accepted.'):patro()?tp('aceito'):'Contrato aceito.';
   if(patro()){ $('#feitoTxt').textContent=tp('feito'); $('#baixar').textContent=tp('baixar'); $('#readHint').textContent=''; return; }
+  if(enC()){ $('#feitoTxt').textContent='Download the PDF of your terms here. This same link keeps opening the accepted version whenever you need it. Kayoan will reach out on WhatsApp to turn on your access to the group.'; $('#baixar').textContent='Download PDF'; $('#readHint').textContent=''; return; }
+  if(conv()) $('#baixar').textContent='Baixar PDF';
   $('#feitoTxt').innerHTML=`Baixe o PDF ${conv()?'dos seus termos':'do seu contrato'} aqui. Este mesmo link continua abrindo a versão aceita sempre que você precisar. ${conv()?'O Kayoan fala com você pelo WhatsApp para liberar o seu acesso ao grupo.':patro()?'O Kayoan fala com o representante da empresa pelo WhatsApp para alinhar o pagamento.':'O Kayoan fala com você pelo WhatsApp para alinhar o pagamento.'}`;
   $('#readHint').textContent='';
 }
 $('#baixar').onclick=async()=>{
-  const b=$('#baixar'); b.disabled=true; b.textContent=patro()?tp('gerandoPdf'):'Gerando o PDF…';
+  const b=$('#baixar'); b.disabled=true; b.textContent=patro()?tp('gerandoPdf'):tc('Gerando o PDF…','Creating the PDF…');
   try{ const blob=await pdfBlob(REG); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${conv()?'Termos do convidado':'Contrato'} The Group ${C.numero}.pdf`; document.body.appendChild(a); a.click(); a.remove(); }
   catch{ toast('Não deu para gerar o PDF agora. Tente de novo.'); }
-  b.disabled=false; b.textContent=patro()?tp('baixar'):'Baixar PDF';
+  b.disabled=false; b.textContent=patro()?tp('baixar'):tc('Baixar PDF','Download PDF');
 };
 function renderContrato(manter=false){
   const P=patro(), CV=conv();
   D=CV?{...C.dados, id:C.numero, inicio:C.inicio, convidado_por_nome:C.convidado_por_nome}:P?{...C.dados, id:C.numero, anual:C.anual, meio:C.meio, condicoes:C.condicoes, cota:C.cota, segmento:C.segmento, membro_beneficiado:C.membro_beneficiado, moeda:C.moeda||'BRL', empresa_exterior:!!C.empresa_exterior, vagas_membro:C.vagas_membro}:dadosContrato();
-  const c=CV?montarC(D):P?(en()?montarPen(D):montarP(D)):montar(D);
+  const c=CV?(enC()?montarCen(D):montarC(D)):P?(en()?montarPen(D):montarP(D)):montar(D);
   show('membro');
-  $('#saud').textContent=CV?`${(D.nome||'').split(' ')[0]}, estes são os seus termos de convidado.`:P?tp('saud')(C.nome):`${(D.nome||'').split(' ')[0]}, este é o seu contrato.`;
-  $('#contrato').innerHTML=(C.status==='aceito'||C.status==='pago')&&C.html&&!(P&&en())?limpo(C.html):c.html;
+  $('#saud').textContent=CV?tc(`${(D.nome||'').split(' ')[0]}, estes são os seus termos de convidado.`,`${(D.nome||'').split(' ')[0]}, these are your guest terms.`):P?tp('saud')(C.nome):`${(D.nome||'').split(' ')[0]}, este é o seu contrato.`;
+  $('#contrato').innerHTML=(C.status==='aceito'||C.status==='pago')&&C.html&&!(P&&en())&&!(CV&&enC())?limpo(C.html):c.html;
   $('#sum').innerHTML=CV?resumoC():P?resumoP():resumo(c);
   $('#anuBox').classList.toggle('hide',!CV);
-  if(CV){ $('#caixasCard').innerHTML=caixasC(); $('#corrigir').textContent='Corrigir meus dados'; $('#aceitar').textContent='Aceitar os termos'; $('#contrato').previousElementSibling.textContent='Termos'; }
+  if(CV){ const marcados=$$('.ck').filter(x=>x.checked).map(x=>x.value); $('#caixasCard').innerHTML=caixasC(); $$('.ck').forEach(x=>x.checked=marcados.includes(x.value)); textosMembroC(); }
   else if(P){ const marcados=$$('.ck').filter(x=>x.checked).map(x=>x.value); $('#caixasCard').innerHTML=caixasP(); $$('.ck').forEach(x=>x.checked=marcados.includes(x.value)); $('#imgCard').classList.add('hide'); textosMembroP(); }
   else { $$('.vRenov').forEach(e=>e.textContent=dinheiro(c.renov,moedaDe(),'pt')); const sa=document.querySelector('.ck[value="saida e atraso"]'); if(sa&&c.patro) sa.nextElementSibling.innerHTML='Entendi a regra de <b>saída</b> e a do <b>patrocínio</b>.<small>Esta vaga é paga pelo patrocinador. Eu não pago nada por ela e posso sair quando quiser, sem multa. Se o patrocínio acabar, posso continuar pagando a minha vaga ou deixar o grupo.</small>'; }
   $('#emailMask').textContent=(P?D.rep_email:D.email)||'';
   $('#corrigir').classList.toggle('hide',!(C.modo==='membro'&&C.status==='preenchido'));
   if(C.status==='aceito'||C.status==='pago'){ mostraFeito({aceito_em:C.aceito_em,sha256:C.sha256,aceite:C.aceite}); lido=true; return; }
   $('#aceiteArea').classList.remove('hide'); $('#feito').classList.add('hide');
-  if(manter){ $('#bar').style.width=lido?'100%':'0'; if(lido) $('#readHint').textContent=P?tp('lido'):'Contrato lido até o fim.'; check(); return; }
+  if(manter){ $('#bar').style.width=lido?'100%':'0'; if(lido) $('#readHint').textContent=P?tp('lido'):CV?tc('Termos lidos até o fim.',"You've read the terms to the end."):'Contrato lido até o fim.'; check(); return; }
   lido=false; $('#bar').style.width='0'; window.scrollTo(0,0);
   setTimeout(onScroll,50); check();
 }
@@ -1305,15 +1447,19 @@ async function carregar(){
   if(!C||C.status==='invalido'){ show('invalido'); return; }
   if(!C.meio&&!conv()&&['enviado','preenchido'].includes(C.status)){ $('#invalido').firstElementChild.innerHTML='<div class="brand" style="margin-bottom:10px">The Group</div>Este link é de um modelo de contrato que não vale mais.<br>Peça um link novo ao Kayoan pelo WhatsApp.'; show('invalido'); return; }
   if(patro()){ let l=null; try{ l=localStorage.getItem('tg_contrato_lang'); }catch{} LANG=l==='en'||l==='pt'?l:(ext()?'en':'pt'); document.querySelectorAll('.brand').forEach(b=>{ if(/Contrato de|contract/i.test(b.textContent)) b.textContent=marca(); }); }
+  if(conv()){ const q=new URLSearchParams(location.search).get('lang'), m=document.cookie.match(/(?:^|; )tg_lang=(pt|en)/); LANG=q==='en'||q==='pt'?q:(m?m[1]:'pt'); }
+  $('#langSw').classList.add('parado'); setTimeout(()=>$('#langSw').classList.remove('parado'),60);
   if(C.status==='enviado') (conv()?renderFormC():patro()?renderFormP():renderForm()); else renderContrato();
   mostraIdioma();
 }
-/* Botão PT/EN: só no contrato de patrocínio. Muda a leitura da página; o aceite registra sempre o texto em português. */
+/* Botão PT/EN: no contrato de patrocínio e nos termos do convidado. Muda a leitura da página; o aceite registra sempre o texto em português. */
 function mostraIdioma(){
-  $('#langSw').classList.toggle('hide',!patro());
-  document.body.classList.toggle('langon',patro());
-  $$('#langSw button').forEach(b=>b.classList.toggle('cur',b.dataset.lang===LANG));
-  document.documentElement.lang=en()?'en':'pt-BR';
+  const bil=patro()||conv();
+  $('#langSw').classList.toggle('hide',!bil);
+  document.body.classList.toggle('langon',bil);
+  $('#langSw').dataset.l=LANG;
+  $$('#langSw button').forEach(b=>{ b.classList.toggle('cur',b.dataset.lang===LANG); b.setAttribute('aria-pressed',b.dataset.lang===LANG?'true':'false'); });
+  document.documentElement.lang=en()||enC()?'en':'pt-BR';
 }
 function textosMembroP(){
   $('#membro .brand').textContent=marca();
@@ -1326,9 +1472,12 @@ function textosMembroP(){
 }
 $('#langSw').addEventListener('click',e=>{
   const b=e.target.closest('[data-lang]'); if(!b||b.dataset.lang===LANG) return;
-  LANG=b.dataset.lang; try{ localStorage.setItem('tg_contrato_lang',LANG); }catch{}
+  LANG=b.dataset.lang;
+  if(conv()){ try{ document.cookie=`tg_lang=${LANG}; path=/; max-age=31536000; SameSite=Lax${/(^|\.)ogrupo\.com\.br$/.test(location.hostname)?'; domain=.ogrupo.com.br':''}`; }catch{} }
+  else { try{ localStorage.setItem('tg_contrato_lang',LANG); }catch{} }
   mostraIdioma();
   if(!$('#preencherP').classList.contains('hide')){ textosFormP(); return; }
+  if(!$('#preencherC').classList.contains('hide')){ textosFormC(); docC(); return; }
   if(!$('#membro').classList.contains('hide')){
     const top=$('#contrato').scrollTop; renderContrato(true); $('#contrato').scrollTop=top;
     if(C.status==='aceito'||C.status==='pago') mostraFeito({aceito_em:C.aceito_em,sha256:C.sha256,aceite:C.aceite});
@@ -1337,49 +1486,53 @@ $('#langSw').addEventListener('click',e=>{
 function onScroll(){
   const el=$('#contrato'); const p=(el.scrollTop+el.clientHeight)/el.scrollHeight;
   $('#bar').style.width=Math.min(100,p*100)+'%';
-  if((p>.98 || el.scrollTop+el.clientHeight>=el.scrollHeight-40) && !lido){ lido=true; $('#readHint').textContent=conv()?'Termos lidos até o fim.':patro()?tp('lido'):'Contrato lido até o fim.'; check(); }
+  if((p>.98 || el.scrollTop+el.clientHeight>=el.scrollHeight-40) && !lido){ lido=true; $('#readHint').textContent=conv()?tc('Termos lidos até o fim.',"You've read the terms to the end."):patro()?tp('lido'):'Contrato lido até o fim.'; check(); }
 }
 $('#contrato').addEventListener('scroll',onScroll);
 let codPedido=false;
+const ERRO_C_EN={'Código incorreto.':'Incorrect code.','O código venceu. Peça outro.':'The code has expired. Please request a new one.','Muitas tentativas. Peça outro código.':'Too many attempts. Please request a new code.',
+  'Espere alguns segundos para pedir outro código.':'Please wait a few seconds before requesting another code.','Muitos códigos pedidos. Fale com o Kayoan.':'Too many codes requested. Please contact Kayoan.',
+  'Este contrato não está pronto para aceite.':'These terms are not ready to be accepted.','Não foi possível concluir agora.':"We couldn't finish that right now."};
+const erroC=m=>enC()&&ERRO_C_EN[m]?ERRO_C_EN[m]:m;
 function check(){
   const ok=lido && $$('.ck').every(x=>x.checked) && (patro()||document.querySelector('input[name=img]:checked')) && (!conv()||document.querySelector('input[name=anu]:checked')) && codPedido && /^\d{6}$/.test($('#cod').value);
   $('#aceitar').disabled=!ok;
   $$('.ck').forEach(x=>{ x.disabled=!lido; const l=x.closest('.check'); if(l) l.classList.toggle('locked',!lido); });
-  const g=$('#gateHint'); if(g){ g.classList.toggle('hide',lido); if(patro()) g.textContent=tp('gate'); else g.textContent=conv()?'As caixas abaixo liberam depois que você rolar os termos acima até o fim, dentro do quadro.':'As caixas abaixo liberam depois que você rolar o contrato acima até o fim, dentro do quadro.'; }
+  const g=$('#gateHint'); if(g){ g.classList.toggle('hide',lido); if(patro()) g.textContent=tp('gate'); else g.textContent=conv()?tc('As caixas abaixo liberam depois que você rolar os termos acima até o fim, dentro do quadro.','The boxes below unlock once you scroll the terms above all the way to the end, inside the frame.'):'As caixas abaixo liberam depois que você rolar o contrato acima até o fim, dentro do quadro.'; }
 }
 document.addEventListener('change',check);
 /* Caixa travada: explica e leva até o texto */
 document.addEventListener('click',e=>{
   const l=e.target.closest&&e.target.closest('#caixasCard .check'); if(!l||lido) return;
   e.preventDefault();
-  toast(patro()?tp('trava'):conv()?'Primeiro role os termos até o fim, dentro do quadro. Depois as caixas liberam.':'Primeiro role o contrato até o fim, dentro do quadro. Depois as caixas liberam.');
+  toast(patro()?tp('trava'):conv()?tc('Primeiro role os termos até o fim, dentro do quadro. Depois as caixas liberam.','First scroll the terms to the end, inside the frame. Then the boxes unlock.'):'Primeiro role o contrato até o fim, dentro do quadro. Depois as caixas liberam.');
   const c=$('#contrato'); c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse');
 },true);
 $('#cod').addEventListener('input',()=>{ $('#cod').value=$('#cod').value.replace(/\D/g,''); $('#codErr').classList.add('hide'); check(); });
 $('#enviarCod').onclick=async()=>{
   const b=$('#enviarCod'); b.disabled=true;
-  try{ const r=await fn('codigo'); codPedido=true; $('#cod').disabled=false; $('#cod').focus(); b.textContent=patro()?tp('reenviar'):'Reenviar código'; toast(patro()?tp('codEnviado')(r.email):`Código enviado para ${r.email}.`); }
-  catch(e){ toast(e.message); }
+  try{ const r=await fn('codigo',conv()?{lang:LANG}:{}); codPedido=true; $('#cod').disabled=false; $('#cod').focus(); b.textContent=patro()?tp('reenviar'):tc('Reenviar código','Resend code'); toast(patro()?tp('codEnviado')(r.email):tc(`Código enviado para ${r.email}.`,`Code sent to ${r.email}.`)); }
+  catch(e){ toast(erroC(e.message)); }
   setTimeout(()=>{ b.disabled=false; },45000);
   check();
 };
 /* Texto e HTML em português para o registro do aceite. Se a página está em inglês, monta o português fora da tela. */
 function textoPt(){
-  if(!en()) return {texto:$('#contrato').innerText, html:$('#contrato').innerHTML};
-  const html=montarP(D).html, box=document.createElement('div');
+  if(!en()&&!enC()) return {texto:$('#contrato').innerText, html:$('#contrato').innerHTML};
+  const html=(conv()?montarC(D):montarP(D)).html, box=document.createElement('div');
   box.className='contract'; box.style.cssText='position:fixed;left:-10000px;top:0;width:640px;max-height:none;overflow:visible';
   box.innerHTML=html; document.body.appendChild(box); const texto=box.innerText; document.body.removeChild(box);
   return {texto, html};
 }
 $('#aceitar').onclick=async()=>{
-  const b=$('#aceitar'); b.disabled=true; b.textContent=patro()?tp('registrando'):'Registrando o aceite…'; $('#codErr').classList.add('hide');
+  const b=$('#aceitar'); b.disabled=true; b.textContent=patro()?tp('registrando'):tc('Registrando o aceite…','Recording your acceptance…'); $('#codErr').classList.add('hide');
   try{
     // O que fica registrado é sempre o texto em português, mesmo quando a pessoa leu em inglês.
     const pt=textoPt();
     const r=await fn('aceitar',{codigo:$('#cod').value,texto:pt.texto,imagem:patro()?'':document.querySelector('input[name=img]:checked').value,anuncio:conv()?document.querySelector('input[name=anu]:checked').value:'',
       html:pt.html,caixas:$$('.ck').filter(x=>x.checked).map(x=>x.value),ua:navigator.userAgent,fuso:Intl.DateTimeFormat().resolvedOptions().timeZone});
-    C.status='aceito'; C.html=pt.html; C.aceito_em=r.aceito_em; C.sha256=r.sha256; C.aceite=r.aceite; mostraFeito(r); $('#feito').scrollIntoView({behavior:'smooth'}); toast(conv()?'Termos aceitos.':patro()?tp('aceito'):'Contrato aceito.');
-  }catch(e){ $('#codErr').textContent=e.message; $('#codErr').classList.remove('hide'); b.disabled=false; b.textContent=conv()?'Aceitar os termos':patro()?tp('aceitar'):'Aceitar contrato'; }
+    C.status='aceito'; C.html=pt.html; C.aceito_em=r.aceito_em; C.sha256=r.sha256; C.aceite=r.aceite; mostraFeito(r); $('#feito').scrollIntoView({behavior:'smooth'}); toast(conv()?tc('Termos aceitos.','Terms accepted.'):patro()?tp('aceito'):'Contrato aceito.');
+  }catch(e){ $('#codErr').textContent=erroC(e.message); $('#codErr').classList.remove('hide'); b.disabled=false; b.textContent=conv()?tc('Aceitar os termos','Accept the terms'):patro()?tp('aceitar'):'Aceitar contrato'; }
 };
 carregar();
 })();
