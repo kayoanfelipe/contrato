@@ -469,35 +469,44 @@ function cnpjOk(c){c=digits(c); if(c.length!==14||/^(\d)\1+$/.test(c)) return fa
 form.cep.addEventListener('input',async()=>{
   const c=digits(form.cep.value); const st=$('#cepSt');
   if(c.length<8){st.textContent='';return;}
-  st.textContent='Buscando endereço…';
+  st.textContent=tc('Buscando endereço…','Looking up the address…');
   try{
     const r=await fetch(`https://viacep.com.br/ws/${c}/json/`); const j=await r.json();
-    if(j.erro){st.textContent='CEP não encontrado. Preencha o endereço à mão.';return;}
+    if(j.erro){st.textContent=tc('CEP não encontrado. Preencha o endereço à mão.','CEP not found. Fill in the address by hand.');return;}
     form.rua.value=j.logradouro||''; form.bairro.value=j.bairro||''; form.cidade.value=j.localidade||''; form.uf.value=j.uf||'';
     ['rua','bairro','cidade','uf'].forEach(k=>clearErr(form[k]));
-    st.textContent='Endereço encontrado. Confira e coloque o número.'; form.numero.focus();
-  }catch{st.textContent='Não deu para buscar o CEP agora. Preencha à mão.';}
+    st.textContent=tc('Endereço encontrado. Confira e coloque o número.','Address found. Check it and add the number.'); form.numero.focus();
+  }catch{st.textContent=tc('Não deu para buscar o CEP agora. Preencha à mão.',"We couldn't look up the CEP right now. Fill it in by hand.");}
 });
 form.cnpj.addEventListener('input',async()=>{
   const c=digits(form.cnpj.value); const st=$('#cnpjSt');
   if(c.length<14){st.textContent='';return;}
   if(!cnpjOk(c)){st.textContent='';return;}
-  st.textContent='Buscando empresa…';
+  st.textContent=tc('Buscando empresa…','Looking up the company…');
   try{
     const r=await fetch(`https://brasilapi.com.br/api/cnpj/v1/${c}`); if(!r.ok) throw 0; const j=await r.json();
     form.rs.value=j.razao_social||'';
     if(!form.endpj_igual.checked) form.endpj.value=[ [j.descricao_tipo_de_logradouro,j.logradouro].filter(Boolean).join(' '), j.numero, j.complemento, j.bairro, `${j.municipio||''}/${j.uf||''}`, j.cep?'CEP '+masks.cep(j.cep):'' ].filter(x=>x&&String(x).trim()&&x!=='/').join(', ');
     ['rs','endpj'].forEach(k=>clearErr(form[k]));
-    st.textContent='Empresa encontrada. Confira os dados.';
-  }catch{st.textContent='Não deu para buscar o CNPJ agora. Preencha à mão.';}
+    st.textContent=tc('Empresa encontrada. Confira os dados.','Company found. Check the details.');
+  }catch{st.textContent=tc('Não deu para buscar o CNPJ agora. Preencha à mão.',"We couldn't look up the CNPJ right now. Fill it in by hand.");}
 });
 function updPrices(){
+  if(enM()){ $('#total').innerHTML= C&&C.meio
+    ? `Contract amount: <b>${dinheiro(+C.anual,moedaDe(),'en')}</b>, for 12 months.<br>Agreed with The Group: <b>${esc(MEIOS_EN[C.meio]||'')}</b>, ${esc(C.condicoes||'')}.`
+    : `Payment terms are agreed with The Group.`; return; }
   $('#total').innerHTML= C&&C.meio
     ? `Valor do contrato: <b>${dinheiro(+C.anual,moedaDe(),'pt')}</b>, por 12 meses.<br>Combinado com o The Group: <b>${esc(meioTxt(C.meio))}</b>, ${esc(C.condicoes||'')}.`
     : `As condições de pagamento são combinadas com o The Group.`;
 }
 form.addEventListener('change',()=>{ $('#pjFields').classList.toggle('hide',form.pagador.value==='cpf'); updPrices(); });
-function setErr(el,msg){ el.classList.add('bad'); const e=el.parentElement.querySelector('.ferr'); if(e) e.textContent=msg; }
+function setErr(el,msg){ el.classList.add('bad'); const e=el.parentElement.querySelector('.ferr'); if(e){ e.dataset.pt=msg; e.textContent=enM()&&ERR_M_EN[msg]?ERR_M_EN[msg]:msg; } }
+const ERR_M_EN={'Coloque o nome completo.':'Enter your full name.','Coloque o CPF.':'Enter your CPF.','Esse CPF não é válido. Confira os números.':'This CPF is not valid. Check the numbers.',
+  'Coloque a data de nascimento.':'Enter your date of birth.','Coloque a nacionalidade.':'Enter your nationality.','Coloque a profissão.':'Enter your occupation.','Coloque o CEP.':'Enter the CEP.','O CEP tem 8 números.':'The CEP has 8 digits.',
+  'Coloque a rua.':'Enter the street.','Coloque o número (ou s/n).':'Enter the number (or s/n).','Coloque o bairro.':'Enter the neighborhood.','Coloque a cidade.':'Enter the city.','Coloque a UF.':'Enter the state (UF).',
+  'Coloque o e-mail.':'Enter your email.','Esse e-mail parece incompleto.':'This email looks incomplete.','Coloque o celular.':'Enter your mobile number.','Coloque o DDD e o número.':'Enter the area code and number.',
+  'Coloque o CNPJ.':'Enter the CNPJ.','Esse CNPJ não é válido. Confira os números.':'This CNPJ is not valid. Check the numbers.','Coloque a razão social.':'Enter the legal name (razão social).','Coloque o endereço da empresa.':'Enter the company address.',
+  'Coloque o nome completo de quem assina.':'Enter the full name of the signer.','Coloque o CPF de quem assina.':'Enter the CPF of the signer.','Coloque o e-mail da nota fiscal.':'Enter the invoice email.'};
 function clearErr(el){ el.classList.remove('bad'); const e=el.parentElement.querySelector('.ferr'); if(e) e.textContent=''; }
 form.addEventListener('input',e=>{ if(e.target.classList.contains('bad')) clearErr(e.target); });
 function validar(){
@@ -518,7 +527,7 @@ function validar(){
     if(req('rep_cpf','Coloque o CPF de quem assina.') && !cpfOk(f.rep_cpf.value)){ setErr(f.rep_cpf,'Esse CPF não é válido. Confira os números.'); erros.push(f.rep_cpf); }
     if(req('emailnf','Coloque o e-mail da nota fiscal.') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.emailnf.value)){ setErr(f.emailnf,'Esse e-mail parece incompleto.'); erros.push(f.emailnf); }
   }
-  if(erros.length){ erros[0].scrollIntoView({behavior:'smooth',block:'center'}); erros[0].focus({preventScroll:true}); toast(erros.length===1?'Falta 1 campo.':`Faltam ${erros.length} campos.`); return false; }
+  if(erros.length){ erros[0].scrollIntoView({behavior:'smooth',block:'center'}); erros[0].focus({preventScroll:true}); toast(erros.length===1?tc('Falta 1 campo.','1 field missing.'):tc(`Faltam ${erros.length} campos.`,`${erros.length} fields missing.`)); return false; }
   return true;
 }
 function coletar(){
@@ -532,14 +541,14 @@ function coletar(){
 function preencheForm(d){ form.endpj_igual.checked=d.endpj_igual==='sim'; for(const k in d){ if(k==='endpj_igual') continue; const el=form.elements[k]; if(!el) continue; if(el instanceof RadioNodeList||el.length&&el[0]&&el[0].type==='radio'){ [...el].forEach(r=>r.checked=r.value===d[k]); } else el.value=d[k]; } }
 $('#verContrato').onclick=async()=>{
   if(!validar()) return;
-  const b=$('#verContrato'); b.disabled=true; b.textContent='Salvando…';
+  const b=$('#verContrato'); b.disabled=true; b.textContent=tc('Salvando…','Saving…');
   try{
     const d=coletar();
     await rpc('preencher_contrato',{p_token:TOKEN,p_dados:d});
     fn('avisar').catch(()=>{});
     await carregar();
   }catch(e){ toast(e.message); }
-  b.disabled=false; b.textContent='Ver meu contrato';
+  b.disabled=false; b.textContent=tc('Ver meu contrato','See my contract');
 };
 
 /* ---------- CONTRATO ---------- */
@@ -749,7 +758,7 @@ formP.cnpj.addEventListener('input',async()=>{
   if(ext()) return;
   const c=digits(formP.cnpj.value), st=$('#p_cnpjSt');
   if(c.length<14||!cnpjOk(c)){ st.textContent=''; return; }
-  st.textContent='Buscando empresa…';
+  st.textContent=tc('Buscando empresa…','Looking up the company…');
   try{
     const r=await fetch(`https://brasilapi.com.br/api/cnpj/v1/${c}`); if(!r.ok) throw 0; const j=await r.json();
     formP.rs.value=j.razao_social||formP.rs.value;
@@ -1125,7 +1134,8 @@ $('#verContratoC').onclick=async()=>{
   b.disabled=false; b.textContent=tc('Ver os termos','See the terms');
 };
 const enC=()=>conv()&&LANG==='en';
-const tc=(pt,en)=>enC()?en:pt;
+const enM=()=>!patro()&&!conv()&&LANG==='en';
+const tc=(pt,en)=>(enC()||enM())?en:pt;
 function textosFormC(){
   const p=$('#preencherC');
   p.querySelector('.brand').textContent=tc('The Group · Seus dados','The Group · Your details');
@@ -1313,6 +1323,177 @@ function caixasC(){
   return `<h2>${tc('Antes de aceitar','Before you accept')}</h2>`+cx.map(([v_,t])=>`<label class="check"><input type="checkbox" class="ck" value="${v_}"><span>${t}</span></label>`).join('');
 }
 
+
+/* ---------- MEMBRO EM INGLÊS (05/12/2026): só leitura. O que vale e fica registrado é o português (montar). ---------- */
+const CAIXAS_PT=$('#caixasCard').innerHTML;
+function textosForm(){
+  const p=$('#preencher');
+  p.querySelector('.brand').textContent=tc('The Group · Seus dados','The Group · Your details');
+  $('#saudP').textContent=tc(`${(C.nome||'').split(' ')[0]}, faltam só os seus dados.`,`${(C.nome||'').split(' ')[0]}, we just need your details.`);
+  p.querySelector('.lead').innerHTML=tc('Leva uns 2 minutos. Com esses dados a gente monta o seu contrato, e você revisa tudo antes de aceitar. Os campos com <span style="color:var(--gold)">*</span> são obrigatórios.',
+    'It takes about 2 minutes. We use these details to put together your contract, and you review everything before accepting. Fields marked <span style="color:var(--gold)">*</span> are required.');
+  const h=p.querySelectorAll('.card h2'); [['Dados pessoais','Personal details'],['Endereço','Address'],['Contato','Contact'],['Quem paga','Who pays'],['Pagamento','Payment']].forEach(([a,b],i)=>{ if(h[i]) h[i].textContent=tc(a,b); });
+  p.querySelector('p.sec').textContent=tc('Comece pelo CEP: rua, bairro e cidade aparecem sozinhos.','Start with the CEP (Brazilian postal code): street, neighborhood and city fill in automatically.');
+  const L=(id,pt,en)=>{ const l=p.querySelector(`label.f[for=${id}]`); if(l) l.firstChild.textContent=tc(pt,en)+(l.querySelector('i')?' ':''); };
+  L('nome','Nome completo','Full name'); L('cpf','CPF','CPF (Brazilian taxpayer ID)'); L('nasc','Data de nascimento','Date of birth'); L('nac','Nacionalidade','Nationality'); L('prof','Profissão','Occupation');
+  L('cep','CEP','CEP (postal code)'); L('rua','Rua','Street'); L('numero','Número','Number'); L('compl','Complemento','Apt, suite, unit'); L('bairro','Bairro','Neighborhood'); L('cidade','Cidade','City'); L('uf','UF','State');
+  L('email','E-mail','Email'); L('tel','Celular (WhatsApp)','Mobile (WhatsApp)');
+  L('cnpj','CNPJ','CNPJ (Brazilian company ID)'); L('emailnf','E-mail para a nota fiscal','Email for the invoice'); L('rs','Razão social','Legal name (razão social)'); L('endpj','Endereço da empresa','Company address');
+  L('rep_nome','Quem assina pela empresa','Who signs for the company'); L('rep_cpf','CPF de quem assina','CPF of the signer');
+  form.nome.placeholder=tc('Como está no documento','As it appears on your ID'); form.prof.placeholder=tc('Ex.: empresário(a)','E.g. entrepreneur');
+  form.numero.placeholder=tc('Sem número? Escreva s/n','No number? Write s/n'); form.compl.placeholder=tc('Apto, bloco, sala','Apt, building, suite'); form.email.placeholder=tc('voce@empresa.com','you@company.com');
+  form.rep_nome.placeholder=tc('Nome completo','Full name');
+  p.querySelectorAll('.seg label').forEach(l=>{ const v_=l.querySelector('input').value; l.lastChild.textContent=' '+(v_==='cpf'?tc('Eu, no meu CPF','Me, under my CPF'):tc('Minha empresa (CNPJ)','My company (CNPJ)')); });
+  const sm=p.querySelector('label.same'); if(sm) sm.lastChild.textContent=' '+tc('Mesmo endereço do membro','Same address as the member');
+  const b=$('#verContrato'); if(!b.disabled) b.textContent=tc('Ver meu contrato','See my contract');
+  updPrices();
+}
+function textosMembroM(){
+  $('#membro .brand').textContent=enM()?(ehRenov()?'The Group · Renewal contract':'The Group · Membership contract'):marca();
+  $('#leadM').textContent=tc('Leia com calma. Se tiver qualquer dúvida, fale com o Kayoan antes de aceitar.','Take your time reading. If you have any questions, talk to Kayoan before accepting.');
+  $('#corrigir').textContent=tc('Corrigir meus dados','Edit my details'); $('#sumT').textContent=tc('Resumo','Summary');
+  $('#contrato').previousElementSibling.textContent=tc('Contrato','Contract');
+  if(!lido) $('#readHint').textContent=tc('Role até o fim para liberar o aceite.','Scroll to the end to unlock acceptance.'); else $('#readHint').textContent=tc('Contrato lido até o fim.',"You've read the contract to the end.");
+  const ic=$('#imgCard'); ic.querySelector('h2').textContent=tc('Uso de imagem','Use of image');
+  ic.querySelector('p').textContent=tc('Você autoriza o uso da sua imagem captada nos encontros e no podcast para divulgação do The Group?','Do you authorize the use of your image captured at meetups and on the podcast to promote The Group?');
+  ic.querySelectorAll('.seg label').forEach(l=>{ const v_=l.querySelector('input').value; l.lastChild.textContent=' '+(v_==='Sim'?tc('Sim, autorizo','Yes, I authorize it'):tc('Não autorizo',"I don't authorize it")); });
+  $('#confT').textContent=tc('Confirmação','Confirmation');
+  $('#codTxt').firstChild.textContent=tc('Para confirmar que é você, mandamos um código de 6 dígitos para o seu e-mail ',"To confirm it's you, we'll send a 6-digit code to your email ");
+  $('#enviarCod').textContent=codPedido?tc('Reenviar código','Resend code'):tc('Enviar código','Send code');
+  if(!$('#aceitar').textContent.includes('…')) $('#aceitar').textContent=tc('Aceitar contrato','Accept the contract');
+  $('#aceHint').textContent=tc('Ao aceitar, registramos data, hora, IP, aparelho e uma cópia exata do texto. Depois é só baixar o PDF.','When you accept, we record the date, time, IP, device and an exact copy of the text, in Portuguese, which is the version that is accepted. Then you can download the PDF.');
+}
+function caixasM(c){
+  const R=esc(dinheiro(c.renov,moedaDe(),'en'));
+  const cx=[['renovacao',`I understand how <b>renewal</b> works.<small>After 12 months, I can renew for ${R}. It only renews if I confirm and make the agreed payment. Nothing is charged automatically.</small>`],
+    c.patro?['saida e atraso',"I understand the rule on <b>leaving</b> and the one on <b>sponsorship</b>.<small>This seat is paid for by the sponsor. I don't pay anything for it and I can leave whenever I want, with no penalty. If the sponsorship ends, I can keep my seat by paying for it or leave the group.</small>"]
+      :['saida e atraso',"I understand the rule on <b>leaving</b> and the one on <b>late payment</b>.<small>I understand that, after the 7-day cooling-off period, there are no refunds, and what I agreed to pay is still owed. Late payments carry a 2% penalty and 1% interest per month.</small>"],
+    ['sigilo e conduta','I agree to <b>strict confidentiality and the code of conduct</b>.<small>No pitching, no screenshots, no recordings. Breaking confidentiality means removal.</small>'],
+    ['convite',"I'm aware of the <b>member invitation</b>: it's a benefit of the group, with rules that may change. I'm responsible for whoever I invite, and I lose the right to invite if my guest breaks the rules."],
+    ['li tudo',"I've read the full contract and <b>I agree to all of its clauses</b>."]];
+  return `<h2>Before you accept</h2>`+cx.map(([v_,t])=>`<label class="check"><input type="checkbox" class="ck" value="${v_}"><span>${t}</span></label>`).join('');
+}
+function resumoM(c){
+  const m=moedaDe();
+  return `
+    <div><div class="k">Contract amount</div><div class="v">${dinheiro(c.anual,m,'en')}</div><div class="s">${c.patro?"Paid by the sponsor, as part of its package. You don't pay anything for this seat":c.meio?`${esc((MEIOS_EN[c.meio]||'').replace(/^./,x=>x.toUpperCase()))}: ${esc(c.condicoes)}`:'Terms agreed with The Group'}</div></div>
+    <div><div class="k">Term</div><div class="v">12 months</div><div class="s">${ehRenov()&&D.inicio?`${esc(dtEn(D.inicio))} to ${esc(dtEn(fimVig(D.inicio)))}`:c.patro?'From when your access is turned on, while the sponsorship is active':'From when payment is confirmed'}</div></div>
+    ${c.patro?`<div><div class="k">Meetups</div><div class="v">Not all-inclusive</div><div class="s">At The House you don't pay for entry. Lodging, travel and your share of the monthly meetups are on you</div></div>`:ehRenov()?`<div><div class="k">Meetups</div><div class="v">You pay your share</div><div class="s">At each monthly meetup, and The House ticket is announced before each edition</div></div>`:`<div><div class="k">First year</div><div class="v">All-inclusive</div><div class="s">The House with lodging, and meals at the monthly meetups. Your flight is on you</div></div>`}
+    <div><div class="k">Renewal</div><div class="v">${dinheiro(c.renov,m,'en')}</div><div class="s">Only if you confirm and pay. Nothing is charged automatically</div></div>`;
+}
+function montarMen(d){
+  const anual=+d.anual||30000, renov=+d.renov||15000;
+  const fim=fimVig(d.inicio), pj=d.pagador!=='cpf', patro=d.pagador==='patrocinio', ren=d.tipo==='renovacao', M=moedaDe(d);
+  const V=n=>valorP(n,M,'en');
+  return {anual,renov,fim,pj,patro,meio:d.meio,condicoes:d.condicoes,html:`
+<p class="trad"><b>Translation for reading only. The Portuguese version prevails.</b> The contract that is accepted and binds the parties is the Portuguese version, which you can read by switching to PT at the top of the page.</p>
+<h3 class="t">The Group ${ren?'Renewal':'Membership'}, Culture and Confidentiality Agreement</h3>
+<p class="num">Contract No. ${esc(d.id)}</p>
+
+<h3>The parties</h3>
+<p><b>THE GROUP LTDA</b>, a Brazilian limited liability company registered with the CNPJ under No. 68.185.930/0001-09, headquartered in Florianópolis, Santa Catarina, Brazil, email contato@ogrupo.com.br, represented herein by its managing officer, Kayoan Felipe Guadagnini, hereinafter <b>THE GROUP</b>.</p>
+<p>${v(d.nome)}, ${v(d.nac)}, ${v(d.prof)}, holder of CPF No. ${v(d.cpf)}, born on ${v(d.nasc&&dtEn(d.nasc))}, residing at ${v(d.end)}, email ${v(d.email)}, phone ${v(d.tel)}, hereinafter the <b>MEMBER</b>.</p>
+${pj?`<p>${v(d.rs)}, registered with the CNPJ under No. ${v(d.cnpj)}, headquartered at ${v(d.endpj)}, represented by ${d.rep_nome?`${v(d.rep_nome)}, holder of CPF No. ${v(d.rep_cpf)}`:v(d.rep)}, hereinafter the <b>PAYING PARTY</b>.</p>`:''}
+<p>The parties enter into this contract, governed by the clauses below.</p>
+
+<h3>1. What The Group is</h3>
+<p>1.1. The Group is a private, restricted group for fellowship, connection and exchange among founders and operators who scale info products, nutraceuticals, SaaS and apps.</p>
+${ren?`<p>1.2. The MEMBER is already part of the group. This contract renews their membership for another 12 (twelve) months, under the current model, and replaces the terms under which they joined from the start of the term (clause 4.1).</p>`:`<p>1.2. Admission to the group depends on THE GROUP's curation. Approval in curation comes before this contract, and payment is the last step of admission.</p>`}
+<p>1.3. The MEMBER declares that they run or have run their own business in info products, nutraceuticals, SaaS or apps, and that they do not take part in the group in order to sell products or services to other members.</p>
+
+<h3>2. What the member receives</h3>
+<p>2.1. During the term, the MEMBER has access to: (a) the group in The Group's own app, with the main group and the city subgroups; (b) the monthly regional meetups, in formats such as dinner, lunch, cigars, karting or golf, with venue, date and format set by THE GROUP; (c) the editions of The House held during the term (currently, two per year); (d) The Group's podcast, with the possibility of taking part as a guest, at the discretion of curation; (e) individual follow-up: a light check-in every 30 (thirty) days and a follow-up conversation every 90 (ninety) days; (f) invitations to events of partner companies, when available.</p>
+${patro?`<p>2.2. <b>In-person meetups.</b> This seat is not all-inclusive. At The House, the MEMBER does not pay for entry and has the food and drinks served at the event. Lodging, travel and the MEMBER's own share of the monthly meetups are paid by the MEMBER.</p>`:ren?`<p>2.2. <b>In-person meetups.</b> The MEMBER pays their own share at each monthly meetup and The House ticket, which is announced before each edition. <b>Flights, travel and lodging are paid by the MEMBER.</b></p>`:`<p>2.2. <b>First year all-inclusive.</b> In the first year of the contract, in-person meetups are offered on an all-inclusive basis: at The House, ticket, lodging, food and drinks; at the monthly meetups, the meal and drinks of the meetup. <b>Flights, travel and lodging for the monthly meetups are paid by the MEMBER.</b> The all-inclusive benefit applies while the MEMBER's payments are up to date.</p>`}
+<p>2.3. Dates, cities, formats and the names of the meetups and the podcast may change over the year. THE GROUP undertakes to hold, during the term, at least one meetup per month and two editions of The House per year, notifying the MEMBER in advance.</p>
+<p>2.4. <b>Member invitation.</b> THE GROUP may offer the MEMBER, as a benefit of the group and not as a right under this contract, the possibility of inviting someone from the industry to spend a period in the group. The rules for this invitation (number, period, curation and guest terms) are set by THE GROUP and may change at any time. Whoever invites is responsible for the guest within the group. If the guest breaks confidentiality or the rules of conduct, the MEMBER loses the right to invite.</p>
+
+<h3>3. What The Group does not promise</h3>
+<p>3.1. THE GROUP offers access, meetups, curation and follow-up. <b>THE GROUP does not promise financial results, revenue, clients, sales, partnerships or business of any kind.</b></p>
+<p>3.2. The connections and results the MEMBER obtains depend on their own participation, attendance and conduct.</p>
+<p>3.3. Nothing in this contract is an investment offer, an equity interest or a promise of return.</p>
+
+<h3>4. Term</h3>
+${patro?`<p>4.1. This contract is valid for 12 (twelve) months from the date THE GROUP turns on the MEMBER's access to the group, subject to clause 5.4.</p>`:ren?`<p>4.1. This contract is valid for 12 (twelve) months from ${v(d.inicio&&dtEn(d.inicio))}, the date on which the MEMBER's current cycle ends.</p>`:`<p>4.1. This contract is valid for 12 (twelve) months from the date THE GROUP confirms payment (or the first payment, when the amount is paid in agreed installments).</p>`}
+
+<h3>5. Amount and payment</h3>
+<p>5.1. The amount of this contract is <b>${V(anual)}</b> for the 12 (twelve) month period.</p>
+${patro?`<p>5.2. This seat is paid for by the PAYING PARTY, which is a sponsor of The Group. The amount in clause 5.1 is already included in the package of its sponsorship contract. The MEMBER pays nothing for this seat.</p>
+<p>5.3. This contract does not generate its own charge or invoice. The invoice is issued only once, in the name of the PAYING PARTY, for the amount of the sponsorship contract.</p>
+<p>5.4. The seat is valid while the PAYING PARTY's sponsorship contract is active, within the term in clause 4.1. If the sponsorship ends earlier, THE GROUP notifies the MEMBER and offers them the option to stay in the group by paying for their own seat. If the MEMBER does not accept, they leave the group, with no penalty and no debt.</p>
+<p>5.5. The PAYING PARTY does not receive the MEMBER's data or access to the group by paying for the seat. The MEMBER follows all the rules of the group like any other member.</p>`:`<p>5.2. Payment may be made by one of these methods: (a) Pix or bank transfer, in full or in agreed installments; (b) payment link, by credit card, in full or in installments, under the platform's terms; (c) cryptocurrency; (d) Payoneer; (e) LootRush.</p>
+<p>5.3. The payment method and terms were agreed between the parties before this acceptance: ${v(MEIOS_EN[d.meio]||'')}, ${v(d.condicoes)}.</p>
+<p>5.4. For installments through the payment link, the installments are charged by the platform to the MEMBER's card. Any interest and charges for the installments are paid by the MEMBER.</p>
+<p>5.5. ${M==='USD'?'For payments in cryptocurrency or in a currency other than the US dollar, the exchange rate on the day of payment applies, and the amount received by THE GROUP must correspond to the amount in US dollars in clause 5.1.':'For payments in cryptocurrency or in a foreign currency, the exchange rate on the day of payment applies, and the amount received by THE GROUP must correspond to the amount in Brazilian reais in clause 5.1.'}</p>
+<p>5.6. THE GROUP issues a service invoice (nota fiscal) for the amount received, in the name ${pj?'of the PAYING PARTY, sent to the email '+v(d.emailnf):'of the MEMBER, sent to the email '+v(d.email)}.</p>`}
+
+${patro?`<div class="dest">
+<h3 style="margin-top:0">6. Late payment</h3>
+<p style="margin:0">6.1. The MEMBER is not responsible for paying for this seat. A delay by the PAYING PARTY is handled under the sponsorship contract, and its effect on the seat follows clause 5.4.</p>
+</div>`:`<div class="dest">
+<h3 style="margin-top:0">6. Late payment</h3>
+<p>6.1. If any payment agreed in clause 5.3 is not made on the due date, the overdue amount is subject to a 2% (two percent) penalty and interest of 1% (one percent) per month.</p>
+<p>6.2. There is a grace period of 5 (five) days after the agreed date, without suspension of access.</p>
+<p>6.3. After 15 (fifteen) days of delay, access to the app and to the meetups is suspended until payment. The suspension does not stop the running of the contract term.</p>
+<p>6.4. After 60 (sixty) days of delay, THE GROUP may refer the debt for collection, out of court or in court, and terminate the contract under clause 10.</p>
+<p style="margin:0">6.5. Before suspending access, THE GROUP notifies the MEMBER by the email or phone provided in this contract.</p>
+</div>`}
+
+<h3>7. Confidentiality and strict secrecy</h3>
+<p>7.1. Everything shared in the group is confidential: information, strategies, metrics, revenue figures, shared screens, contacts and conversations, whether in the app, on the podcast before publication or at in-person meetups.</p>
+<p>7.2. It is forbidden to record, screenshot, photograph, film or reproduce, by any means, internal conversations, private presentations and behind-the-scenes content without prior written authorization from THE GROUP and from the people involved.</p>
+<p>7.3. It is forbidden to disclose to third parties who the members of the group are, what each one does or what they said, except with the authorization of the person concerned.</p>
+<p>7.4. Sensitive information should be handled in private conversations and at in-person meetups, not in the app's main group.</p>
+<p>7.5. The confidentiality obligation remains in force for 5 (five) years after the end of this contract.</p>
+<p>7.6. <b>A breach of confidentiality leads to the immediate removal of the MEMBER</b>, with no refund of amounts paid, in addition to liability for losses and damages caused, under the law.</p>
+
+<h3>8. Conduct within the group</h3>
+<p>8.1. <b>No pitching.</b> The Group is a place for genuine connection. It is forbidden to use the group, the meetups or the members' contacts to: (a) pitch a sale or offer a product or service without having been approached; (b) send advertising, broadcast lists or mass messages to members; (c) prospect members in an insistent or aggressive way; (d) engage in any predatory behavior toward another member.</p>
+<p>8.2. <b>Reciprocity.</b> The MEMBER undertakes to treat everyone with respect, genuinely contribute to the group and help when they can.</p>
+<p>8.3. <b>Attendance.</b> The value of the group lies in spending time together. THE GROUP will follow and encourage the MEMBER's attendance at meetups and in the app.</p>
+<p>8.4. <b>Loyalty.</b> It is forbidden to act in bad faith against another member, such as using information received in the group to harm them or take advantage of them.</p>
+<p>8.5. <b>Warning and removal.</b> A breach of the rules in this clause first leads to a warning. In the event of a repeat breach or a serious breach (such as a breach of confidentiality or bad faith against another member), the MEMBER is removed, under clause 10.</p>
+
+<h3>9. Individual seat</h3>
+<p>9.1. The seat is personal, individual and non-transferable. The MEMBER may not assign, lend or share their access.</p>
+<p>9.2. One person per company. A partner from the same business may join only with prior approval from curation and under their own contract.</p>
+
+<h3>10. Leaving and termination of the contract</h3>
+${patro?`<p>10.1. <b>Right of withdrawal.</b> The MEMBER may withdraw from this contract within 7 (seven) days of acceptance, by email to contato@ogrupo.com.br, under article 49 of the Brazilian Consumer Protection Code.</p>
+<div class="dest"><p style="margin:0">10.2. <b>Leaving by the MEMBER.</b> After the withdrawal period, the MEMBER may leave the group at any time, with written notice, with no penalty and no debt. The seat does not pass to another person at the MEMBER's choice.</p></div>
+<p>10.3. <b>Removal for conduct.</b> THE GROUP may terminate this contract if the MEMBER breaches the confidentiality or conduct rules (clauses 7 and 8).</p>
+<p>10.4. <b>End of sponsorship.</b> If the PAYING PARTY's sponsorship contract ends, clause 5.4 applies.</p>
+`:`<p>10.1. <b>Right of withdrawal.</b> The MEMBER may withdraw from this contract within 7 (seven) days of acceptance, by email to contato@ogrupo.com.br, and receives a full refund of the amount paid, under article 49 of the Brazilian Consumer Protection Code.</p>
+<div class="dest"><p style="margin:0">10.2. <b>Leaving by the MEMBER.</b> After the withdrawal period, the MEMBER may leave the group at any time, with written notice. Amounts already paid are not refunded, and any payments agreed in clause 5.3 that remain outstanding are still owed.</p></div>
+<p>10.3. <b>Removal for conduct.</b> THE GROUP may terminate this contract if the MEMBER breaches the confidentiality or conduct rules (clauses 7 and 8). In this case, amounts paid are not refunded, and any agreed payments that remain outstanding are still owed.</p>
+<p>10.4. <b>Termination for non-payment.</b> With the delay set out in clause 6.4, THE GROUP may terminate the contract and collect the outstanding amounts.</p>
+`}<p>10.5. Members who follow the rules stay in the group until the end of the contract, even if they have left the industry or are not seeing results.</p>
+
+<div class="dest">
+<h3 style="margin-top:0">11. Renewal</h3>
+<p>11.1. At the end of the 12 (twelve) months, the MEMBER may renew for another 12 (twelve) months, for <b>${V(renov)}</b>, ${patro?'paid by the MEMBER themselves, by one of the methods accepted by THE GROUP':'paid by one of the methods in clause 5.2'}.</p>
+<p>11.2. At least 60 (sixty) days before the end of the term, THE GROUP sends the MEMBER a summary of their year in the group and the renewal terms.</p>
+<p>11.3. <b>Renewal only takes effect if the MEMBER confirms and makes the agreed payment.</b> Nothing is charged automatically. Members who do not confirm by the end of the term leave the group when the contract ends, with no penalty and no debt.</p>
+<p>11.4. On renewal, in-person meetups are not all-inclusive: the MEMBER pays their own share at each meetup and The House ticket, which is announced before each edition.</p>
+<p style="margin:0">11.5. All other clauses of this contract remain in force on renewal.</p>
+</div>
+
+<h3>12. Use of image</h3>
+<p>12.1. THE GROUP only uses the MEMBER's image, name and voice in photos, videos, social media, website and podcast with the MEMBER's authorization, given at the time this contract is accepted, to promote The Group, at no cost and for the term of this contract and its renewal.</p>
+<p>12.2. The MEMBER may withdraw this authorization at any time, by email. The withdrawal applies to new content and does not require deleting what has already been published.</p>
+
+<h3>13. Personal data</h3>
+<p>13.1. THE GROUP uses the MEMBER's data only to perform this contract: registration, billing, invoicing, organizing meetups and follow-up.</p>
+<p>13.2. The data is not sold or shared with sponsors or partners. It may be passed only to payment providers, accounting and meetup suppliers (such as hotels and restaurants), to the extent necessary.</p>
+<p>13.3. The MEMBER may request access to, correction of or deletion of their data by emailing contato@ogrupo.com.br, under Brazilian Law No. 13,709/2018 (LGPD).</p>
+
+<h3>14. General provisions</h3>
+${ren?`<p>14.1. This contract replaces the previous membership agreement from the start of its term.</p>`:`<p>14.1. This contract replaces any previous membership agreement signed between the parties. Anyone who joined under a previous model and does not sign this contract remains under the terms they agreed to until the end of their cycle.</p>`}
+<p>14.2. Notices between the parties are given by the emails provided in this contract.</p>
+<p>14.3. This contract is accepted electronically, on this page, with confirmation by a code sent to the MEMBER's email or mobile phone. Acceptance has the same validity as a signature on paper, under article 10, paragraph 2, of Brazilian Provisional Measure No. 2,200-2/2001.</p>
+<p>14.4. The courts of <b>Florianópolis, Santa Catarina, Brazil</b>, are chosen to resolve any matter relating to this contract.</p>
+<p>The MEMBER declares that they have read this entire contract, understood the group's rules on culture, confidentiality and conduct, and the terms of payment, leaving and renewal, and agrees to them.</p>`};
+}
+
 /* ---------- PÁGINA DO MEMBRO ---------- */
 let D=null, lido=false;
 function show(id){ ['carregando','invalido','preencher','preencherP','preencherC','membro'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id)); }
@@ -1372,6 +1553,17 @@ function registroHtml(r,enReg=false){
     <div><span>Aparelho</span>${esc((r.aceite?.user_agent||'').slice(0,140))}</div>
     <div><span>Cláusulas em destaque</span>valor anual e saída sem devolução, sem pitch, dados dos membros, uso de marca e poderes de quem assina: confirmadas uma a uma</div>
     <div><span>Impressão digital do texto (SHA-256)</span>${esc(r.sha256)}</div>`;
+  if(enReg) return `
+    <div><span>Contract</span>${esc(C.numero)}</div>
+    <div><span>Accepted by</span>${esc(D.nome)} · CPF ${esc(D.cpf)}</div>
+    <div><span>Date and time</span>${quando.toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})} (Brasília time)</div>
+    <div><span>Confirmation</span>${(r.aceite?.confirmacao||'código por e-mail')==='código por e-mail'?'code sent by email':esc(r.aceite.confirmacao)}</div>
+    <div><span>IP</span>${esc(r.aceite?.ip||'')}</div>
+    <div><span>Device</span>${esc((r.aceite?.user_agent||'').slice(0,140))}</div>
+    <div><span>Use of image</span>${r.aceite?.imagem==='Sim'?'authorized':'not authorized'}</div>
+    <div><span>Highlighted clauses</span>renewal, early exit, confidentiality and conduct: confirmed one by one</div>
+    <div><span>Text fingerprint (SHA-256)</span>${esc(r.sha256)}</div>
+    <div><span>Version accepted</span>Portuguese (the PDF has the accepted text)</div>`;
   return `
     <div><span>Contrato</span>${esc(C.numero)}</div>
     <div><span>Aceito por</span>${esc(D.nome)} · CPF ${esc(D.cpf)}</div>
@@ -1397,11 +1589,12 @@ let REG=null;
 function mostraFeito(r){
   REG=r;
   $('#aceiteArea').classList.add('hide'); $('#feito').classList.remove('hide'); $('#corrigir').classList.add('hide');
-  $('#reg').innerHTML=registroHtml(r,en()||enC());
-  $('#feito h1').textContent=conv()?tc('Termos aceitos.','Terms accepted.'):patro()?tp('aceito'):'Contrato aceito.';
+  $('#reg').innerHTML=registroHtml(r,en()||enC()||enM());
+  $('#feito h1').textContent=conv()?tc('Termos aceitos.','Terms accepted.'):patro()?tp('aceito'):tc('Contrato aceito.','Contract accepted.');
   if(patro()){ $('#feitoTxt').textContent=tp('feito'); $('#baixar').textContent=tp('baixar'); $('#readHint').textContent=''; return; }
   if(enC()){ $('#feitoTxt').textContent='Download the PDF of your terms here. This same link keeps opening the accepted version whenever you need it. Kayoan will reach out on WhatsApp to turn on your access to the group.'; $('#baixar').textContent='Download PDF'; $('#readHint').textContent=''; return; }
-  if(conv()) $('#baixar').textContent='Baixar PDF';
+  if(enM()){ $('#feitoTxt').textContent=`Download the PDF of your contract here. This same link keeps opening the accepted version whenever you need it. ${D.pagador==='patrocinio'?'':'Kayoan will reach out on WhatsApp to arrange the payment.'}`.trim(); $('#baixar').textContent='Download PDF'; $('#readHint').textContent=''; return; }
+  $('#baixar').textContent='Baixar PDF';
   $('#feitoTxt').innerHTML=`Baixe o PDF ${conv()?'dos seus termos':'do seu contrato'} aqui. Este mesmo link continua abrindo a versão aceita sempre que você precisar. ${conv()?'O Kayoan fala com você pelo WhatsApp para liberar o seu acesso ao grupo.':patro()?'O Kayoan fala com o representante da empresa pelo WhatsApp para alinhar o pagamento.':'O Kayoan fala com você pelo WhatsApp para alinhar o pagamento.'}`;
   $('#readHint').textContent='';
 }
@@ -1414,20 +1607,21 @@ $('#baixar').onclick=async()=>{
 function renderContrato(manter=false){
   const P=patro(), CV=conv();
   D=CV?{...C.dados, id:C.numero, inicio:C.inicio, convidado_por_nome:C.convidado_por_nome}:P?{...C.dados, id:C.numero, anual:C.anual, meio:C.meio, condicoes:C.condicoes, cota:C.cota, segmento:C.segmento, membro_beneficiado:C.membro_beneficiado, moeda:C.moeda||'BRL', empresa_exterior:!!C.empresa_exterior, vagas_membro:C.vagas_membro}:dadosContrato();
-  const c=CV?(enC()?montarCen(D):montarC(D)):P?(en()?montarPen(D):montarP(D)):montar(D);
+  const c=CV?(enC()?montarCen(D):montarC(D)):P?(en()?montarPen(D):montarP(D)):(enM()?montarMen(D):montar(D));
   show('membro');
-  $('#saud').textContent=CV?tc(`${(D.nome||'').split(' ')[0]}, estes são os seus termos de convidado.`,`${(D.nome||'').split(' ')[0]}, these are your guest terms.`):P?tp('saud')(C.nome):`${(D.nome||'').split(' ')[0]}, este é o seu contrato.`;
-  $('#contrato').innerHTML=(C.status==='aceito'||C.status==='pago')&&C.html&&!(P&&en())&&!(CV&&enC())?limpo(C.html):c.html;
-  $('#sum').innerHTML=CV?resumoC():P?resumoP():resumo(c);
+  $('#saud').textContent=CV?tc(`${(D.nome||'').split(' ')[0]}, estes são os seus termos de convidado.`,`${(D.nome||'').split(' ')[0]}, these are your guest terms.`):P?tp('saud')(C.nome):tc(`${(D.nome||'').split(' ')[0]}, este é o seu contrato.`,`${(D.nome||'').split(' ')[0]}, this is your contract.`);
+  $('#contrato').innerHTML=(C.status==='aceito'||C.status==='pago')&&C.html&&!(P&&en())&&!(CV&&enC())&&!enM()?limpo(C.html):c.html;
+  $('#sum').innerHTML=CV?resumoC():P?resumoP():enM()?resumoM(c):resumo(c);
   $('#anuBox').classList.toggle('hide',!CV);
   if(CV){ const marcados=$$('.ck').filter(x=>x.checked).map(x=>x.value); $('#caixasCard').innerHTML=caixasC(); $$('.ck').forEach(x=>x.checked=marcados.includes(x.value)); textosMembroC(); }
   else if(P){ const marcados=$$('.ck').filter(x=>x.checked).map(x=>x.value); $('#caixasCard').innerHTML=caixasP(); $$('.ck').forEach(x=>x.checked=marcados.includes(x.value)); $('#imgCard').classList.add('hide'); textosMembroP(); }
-  else { $$('.vRenov').forEach(e=>e.textContent=dinheiro(c.renov,moedaDe(),'pt')); const sa=document.querySelector('.ck[value="saida e atraso"]'); if(sa&&c.patro) sa.nextElementSibling.innerHTML='Entendi a regra de <b>saída</b> e a do <b>patrocínio</b>.<small>Esta vaga é paga pelo patrocinador. Eu não pago nada por ela e posso sair quando quiser, sem multa. Se o patrocínio acabar, posso continuar pagando a minha vaga ou deixar o grupo.</small>'; }
+  else { const marcados=$$('.ck').filter(x=>x.checked).map(x=>x.value); $('#caixasCard').innerHTML=enM()?caixasM(c):CAIXAS_PT; $$('.ck').forEach(x=>x.checked=marcados.includes(x.value)); textosMembroM();
+    if(!enM()){ $$('.vRenov').forEach(e=>e.textContent=dinheiro(c.renov,moedaDe(),'pt')); const sa=document.querySelector('.ck[value="saida e atraso"]'); if(sa&&c.patro) sa.nextElementSibling.innerHTML='Entendi a regra de <b>saída</b> e a do <b>patrocínio</b>.<small>Esta vaga é paga pelo patrocinador. Eu não pago nada por ela e posso sair quando quiser, sem multa. Se o patrocínio acabar, posso continuar pagando a minha vaga ou deixar o grupo.</small>'; } }
   $('#emailMask').textContent=(P?D.rep_email:D.email)||'';
   $('#corrigir').classList.toggle('hide',!(C.modo==='membro'&&C.status==='preenchido'));
   if(C.status==='aceito'||C.status==='pago'){ mostraFeito({aceito_em:C.aceito_em,sha256:C.sha256,aceite:C.aceite}); lido=true; return; }
   $('#aceiteArea').classList.remove('hide'); $('#feito').classList.add('hide');
-  if(manter){ $('#bar').style.width=lido?'100%':'0'; if(lido) $('#readHint').textContent=P?tp('lido'):CV?tc('Termos lidos até o fim.',"You've read the terms to the end."):'Contrato lido até o fim.'; check(); return; }
+  if(manter){ $('#bar').style.width=lido?'100%':'0'; if(lido) $('#readHint').textContent=P?tp('lido'):CV?tc('Termos lidos até o fim.',"You've read the terms to the end."):tc('Contrato lido até o fim.',"You've read the contract to the end."); check(); return; }
   lido=false; $('#bar').style.width='0'; window.scrollTo(0,0);
   setTimeout(onScroll,50); check();
 }
@@ -1437,29 +1631,31 @@ function renderForm(){
   form.reset(); $$('#form .bad').forEach(clearErr);
   if(C.dados) preencheForm(C.dados); else { form.nome.value=C.nome||''; form.tel.value=C.telefone||''; }
   syncEnd();
-  $('#saudP').textContent=`${(C.nome||'').split(' ')[0]}, faltam só os seus dados.`;
+  textosForm();
   form.dispatchEvent(new Event('change')); updPrices(); window.scrollTo(0,0);
 }
 async function carregar(){
+  { const q=new URLSearchParams(location.search).get('lang'), m=document.cookie.match(/(?:^|; )tg_lang=(pt|en)/), l=q==='en'||q==='pt'?q:(m?m[1]:'pt');
+    if(l==='en'){ $('#carregando').textContent='Opening your contract…'; $('#invalido').firstElementChild.innerHTML='<div class="brand" style="margin-bottom:10px">The Group</div>This link is not valid or has been canceled.<br>Please reach out to Kayoan on WhatsApp.'; } }
   if(!/^[a-z0-9]{16}$/.test(TOKEN)){ show('invalido'); return; }
   try{ C=await rpc('abrir_contrato',{p_token:TOKEN}); }catch{ show('invalido'); return; }
   document.querySelectorAll('.brand').forEach(b=>{ if(/Contrato de/.test(b.textContent)) b.textContent=marca(); });
   if(!C||C.status==='invalido'){ show('invalido'); return; }
-  if(!C.meio&&!conv()&&['enviado','preenchido'].includes(C.status)){ $('#invalido').firstElementChild.innerHTML='<div class="brand" style="margin-bottom:10px">The Group</div>Este link é de um modelo de contrato que não vale mais.<br>Peça um link novo ao Kayoan pelo WhatsApp.'; show('invalido'); return; }
+  if(!C.meio&&!conv()&&['enviado','preenchido'].includes(C.status)){ $('#invalido').firstElementChild.innerHTML='<div class="brand" style="margin-bottom:10px">The Group</div>'+(LANG==='en'||/tg_lang=en/.test(document.cookie)?'This link is for a contract model that is no longer valid.<br>Please ask Kayoan for a new link on WhatsApp.':'Este link é de um modelo de contrato que não vale mais.<br>Peça um link novo ao Kayoan pelo WhatsApp.'); show('invalido'); return; }
   if(patro()){ let l=null; try{ l=localStorage.getItem('tg_contrato_lang'); }catch{} LANG=l==='en'||l==='pt'?l:(ext()?'en':'pt'); document.querySelectorAll('.brand').forEach(b=>{ if(/Contrato de|contract/i.test(b.textContent)) b.textContent=marca(); }); }
-  if(conv()){ const q=new URLSearchParams(location.search).get('lang'), m=document.cookie.match(/(?:^|; )tg_lang=(pt|en)/); LANG=q==='en'||q==='pt'?q:(m?m[1]:'pt'); }
+  if(!patro()){ const q=new URLSearchParams(location.search).get('lang'), m=document.cookie.match(/(?:^|; )tg_lang=(pt|en)/); LANG=q==='en'||q==='pt'?q:(m?m[1]:'pt'); }
   $('#langSw').classList.add('parado'); setTimeout(()=>$('#langSw').classList.remove('parado'),60);
   if(C.status==='enviado') (conv()?renderFormC():patro()?renderFormP():renderForm()); else renderContrato();
   mostraIdioma();
 }
-/* Botão PT/EN: no contrato de patrocínio e nos termos do convidado. Muda a leitura da página; o aceite registra sempre o texto em português. */
+/* Botão PT/EN: em todos os contratos (membro desde 05/12/2026), patrocínio e termos do convidado. Muda a leitura da página; o aceite registra sempre o texto em português. */
 function mostraIdioma(){
-  const bil=patro()||conv();
+  const bil=true;
   $('#langSw').classList.toggle('hide',!bil);
   document.body.classList.toggle('langon',bil);
   $('#langSw').dataset.l=LANG;
   $$('#langSw button').forEach(b=>{ b.classList.toggle('cur',b.dataset.lang===LANG); b.setAttribute('aria-pressed',b.dataset.lang===LANG?'true':'false'); });
-  document.documentElement.lang=en()||enC()?'en':'pt-BR';
+  document.documentElement.lang=en()||enC()||enM()?'en':'pt-BR';
 }
 function textosMembroP(){
   $('#membro .brand').textContent=marca();
@@ -1473,11 +1669,12 @@ function textosMembroP(){
 $('#langSw').addEventListener('click',e=>{
   const b=e.target.closest('[data-lang]'); if(!b||b.dataset.lang===LANG) return;
   LANG=b.dataset.lang;
-  if(conv()){ try{ document.cookie=`tg_lang=${LANG}; path=/; max-age=31536000; SameSite=Lax${/(^|\.)ogrupo\.com\.br$/.test(location.hostname)?'; domain=.ogrupo.com.br':''}`; }catch{} }
+  if(!patro()){ try{ document.cookie=`tg_lang=${LANG}; path=/; max-age=31536000; SameSite=Lax${/(^|\.)ogrupo\.com\.br$/.test(location.hostname)?'; domain=.ogrupo.com.br':''}`; }catch{} }
   else { try{ localStorage.setItem('tg_contrato_lang',LANG); }catch{} }
   mostraIdioma();
   if(!$('#preencherP').classList.contains('hide')){ textosFormP(); return; }
   if(!$('#preencherC').classList.contains('hide')){ textosFormC(); docC(); return; }
+  if(!$('#preencher').classList.contains('hide')){ textosForm(); $$('#form .ferr').forEach(e=>{ if(e.textContent&&e.dataset.pt) e.textContent=enM()&&ERR_M_EN[e.dataset.pt]?ERR_M_EN[e.dataset.pt]:e.dataset.pt; }); return; }
   if(!$('#membro').classList.contains('hide')){
     const top=$('#contrato').scrollTop; renderContrato(true); $('#contrato').scrollTop=top;
     if(C.status==='aceito'||C.status==='pago') mostraFeito({aceito_em:C.aceito_em,sha256:C.sha256,aceite:C.aceite});
@@ -1486,40 +1683,40 @@ $('#langSw').addEventListener('click',e=>{
 function onScroll(){
   const el=$('#contrato'); const p=(el.scrollTop+el.clientHeight)/el.scrollHeight;
   $('#bar').style.width=Math.min(100,p*100)+'%';
-  if((p>.98 || el.scrollTop+el.clientHeight>=el.scrollHeight-40) && !lido){ lido=true; $('#readHint').textContent=conv()?tc('Termos lidos até o fim.',"You've read the terms to the end."):patro()?tp('lido'):'Contrato lido até o fim.'; check(); }
+  if((p>.98 || el.scrollTop+el.clientHeight>=el.scrollHeight-40) && !lido){ lido=true; $('#readHint').textContent=conv()?tc('Termos lidos até o fim.',"You've read the terms to the end."):patro()?tp('lido'):tc('Contrato lido até o fim.',"You've read the contract to the end."); check(); }
 }
 $('#contrato').addEventListener('scroll',onScroll);
 let codPedido=false;
 const ERRO_C_EN={'Código incorreto.':'Incorrect code.','O código venceu. Peça outro.':'The code has expired. Please request a new one.','Muitas tentativas. Peça outro código.':'Too many attempts. Please request a new code.',
   'Espere alguns segundos para pedir outro código.':'Please wait a few seconds before requesting another code.','Muitos códigos pedidos. Fale com o Kayoan.':'Too many codes requested. Please contact Kayoan.',
   'Este contrato não está pronto para aceite.':'These terms are not ready to be accepted.','Não foi possível concluir agora.':"We couldn't finish that right now."};
-const erroC=m=>enC()&&ERRO_C_EN[m]?ERRO_C_EN[m]:m;
+const erroC=m=>enM()&&m==='Este contrato não está pronto para aceite.'?'This contract is not ready to be accepted.':(enC()||enM())&&ERRO_C_EN[m]?ERRO_C_EN[m]:m;
 function check(){
   const ok=lido && $$('.ck').every(x=>x.checked) && (patro()||document.querySelector('input[name=img]:checked')) && (!conv()||document.querySelector('input[name=anu]:checked')) && codPedido && /^\d{6}$/.test($('#cod').value);
   $('#aceitar').disabled=!ok;
   $$('.ck').forEach(x=>{ x.disabled=!lido; const l=x.closest('.check'); if(l) l.classList.toggle('locked',!lido); });
-  const g=$('#gateHint'); if(g){ g.classList.toggle('hide',lido); if(patro()) g.textContent=tp('gate'); else g.textContent=conv()?tc('As caixas abaixo liberam depois que você rolar os termos acima até o fim, dentro do quadro.','The boxes below unlock once you scroll the terms above all the way to the end, inside the frame.'):'As caixas abaixo liberam depois que você rolar o contrato acima até o fim, dentro do quadro.'; }
+  const g=$('#gateHint'); if(g){ g.classList.toggle('hide',lido); if(patro()) g.textContent=tp('gate'); else g.textContent=conv()?tc('As caixas abaixo liberam depois que você rolar os termos acima até o fim, dentro do quadro.','The boxes below unlock once you scroll the terms above all the way to the end, inside the frame.'):tc('As caixas abaixo liberam depois que você rolar o contrato acima até o fim, dentro do quadro.','The boxes below unlock once you scroll the contract above all the way to the end, inside the frame.'); }
 }
 document.addEventListener('change',check);
 /* Caixa travada: explica e leva até o texto */
 document.addEventListener('click',e=>{
   const l=e.target.closest&&e.target.closest('#caixasCard .check'); if(!l||lido) return;
   e.preventDefault();
-  toast(patro()?tp('trava'):conv()?tc('Primeiro role os termos até o fim, dentro do quadro. Depois as caixas liberam.','First scroll the terms to the end, inside the frame. Then the boxes unlock.'):'Primeiro role o contrato até o fim, dentro do quadro. Depois as caixas liberam.');
+  toast(patro()?tp('trava'):conv()?tc('Primeiro role os termos até o fim, dentro do quadro. Depois as caixas liberam.','First scroll the terms to the end, inside the frame. Then the boxes unlock.'):tc('Primeiro role o contrato até o fim, dentro do quadro. Depois as caixas liberam.','First scroll the contract to the end, inside the frame. Then the boxes unlock.'));
   const c=$('#contrato'); c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse');
 },true);
 $('#cod').addEventListener('input',()=>{ $('#cod').value=$('#cod').value.replace(/\D/g,''); $('#codErr').classList.add('hide'); check(); });
 $('#enviarCod').onclick=async()=>{
   const b=$('#enviarCod'); b.disabled=true;
-  try{ const r=await fn('codigo',conv()?{lang:LANG}:{}); codPedido=true; $('#cod').disabled=false; $('#cod').focus(); b.textContent=patro()?tp('reenviar'):tc('Reenviar código','Resend code'); toast(patro()?tp('codEnviado')(r.email):tc(`Código enviado para ${r.email}.`,`Code sent to ${r.email}.`)); }
+  try{ const r=await fn('codigo',!patro()?{lang:LANG}:{}); codPedido=true; $('#cod').disabled=false; $('#cod').focus(); b.textContent=patro()?tp('reenviar'):tc('Reenviar código','Resend code'); toast(patro()?tp('codEnviado')(r.email):tc(`Código enviado para ${r.email}.`,`Code sent to ${r.email}.`)); }
   catch(e){ toast(erroC(e.message)); }
   setTimeout(()=>{ b.disabled=false; },45000);
   check();
 };
 /* Texto e HTML em português para o registro do aceite. Se a página está em inglês, monta o português fora da tela. */
 function textoPt(){
-  if(!en()&&!enC()) return {texto:$('#contrato').innerText, html:$('#contrato').innerHTML};
-  const html=(conv()?montarC(D):montarP(D)).html, box=document.createElement('div');
+  if(!en()&&!enC()&&!enM()) return {texto:$('#contrato').innerText, html:$('#contrato').innerHTML};
+  const html=(conv()?montarC(D):patro()?montarP(D):montar(D)).html, box=document.createElement('div');
   box.className='contract'; box.style.cssText='position:fixed;left:-10000px;top:0;width:640px;max-height:none;overflow:visible';
   box.innerHTML=html; document.body.appendChild(box); const texto=box.innerText; document.body.removeChild(box);
   return {texto, html};
@@ -1531,8 +1728,8 @@ $('#aceitar').onclick=async()=>{
     const pt=textoPt();
     const r=await fn('aceitar',{codigo:$('#cod').value,texto:pt.texto,imagem:patro()?'':document.querySelector('input[name=img]:checked').value,anuncio:conv()?document.querySelector('input[name=anu]:checked').value:'',
       html:pt.html,caixas:$$('.ck').filter(x=>x.checked).map(x=>x.value),ua:navigator.userAgent,fuso:Intl.DateTimeFormat().resolvedOptions().timeZone});
-    C.status='aceito'; C.html=pt.html; C.aceito_em=r.aceito_em; C.sha256=r.sha256; C.aceite=r.aceite; mostraFeito(r); $('#feito').scrollIntoView({behavior:'smooth'}); toast(conv()?tc('Termos aceitos.','Terms accepted.'):patro()?tp('aceito'):'Contrato aceito.');
-  }catch(e){ $('#codErr').textContent=erroC(e.message); $('#codErr').classList.remove('hide'); b.disabled=false; b.textContent=conv()?tc('Aceitar os termos','Accept the terms'):patro()?tp('aceitar'):'Aceitar contrato'; }
+    C.status='aceito'; C.html=pt.html; C.aceito_em=r.aceito_em; C.sha256=r.sha256; C.aceite=r.aceite; mostraFeito(r); $('#feito').scrollIntoView({behavior:'smooth'}); toast(conv()?tc('Termos aceitos.','Terms accepted.'):patro()?tp('aceito'):tc('Contrato aceito.','Contract accepted.'));
+  }catch(e){ $('#codErr').textContent=erroC(e.message); $('#codErr').classList.remove('hide'); b.disabled=false; b.textContent=conv()?tc('Aceitar os termos','Accept the terms'):patro()?tp('aceitar'):tc('Aceitar contrato','Accept the contract'); }
 };
 carregar();
 })();
