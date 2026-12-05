@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fustat:wght@200..800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ffffff;--dark:#111111;--gold:#ba9969;--beige:#d9d1c5;--ink:#111111;--ink-2:rgba(17,17,17,.65);--muted:rgba(17,17,17,.45);--line:#e4ded5;--soft:#f5f5f5;--warm:#efebe5;--on-dark:#f5f5f5;--ok:#2f6b3a}
+:root{--bg:#ffffff;--dark:#111111;--gold:#b8944e;--beige:#d8d8db;--ink:#111111;--ink-2:rgba(17,17,17,.65);--muted:rgba(17,17,17,.45);--line:#d8d8db;--soft:#f5f5f5;--warm:#e9e9eb;--on-dark:#f5f5f5;--ok:#2f6b3a}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--soft);color:var(--ink);font-family:Fustat,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 .banner{background:var(--dark);color:var(--on-dark);font-size:12px;text-align:center;padding:8px 16px;letter-spacing:.02em}
@@ -51,15 +51,15 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:-1px}
 .contract .t{font-family:"Cormorant Garamond",serif;font-size:24px;font-style:italic;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:500;text-align:center;margin-bottom:4px}
 .contract .num{text-align:center;font-size:12px;color:var(--muted);margin-bottom:20px}
 .contract b{color:var(--ink);font-weight:500}
-.dest{border-left:3px solid var(--gold);background:#fbf7f0;padding:12px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+.dest{border-left:3px solid var(--gold);background:#e9e9eb;padding:12px 14px;border-radius:0 8px 8px 0;margin:10px 0}
 .pending{background:#fff3cd;color:#6b5200;padding:0 4px;border-radius:3px;font-size:13px}
 .progress{height:3px;background:var(--line);border-radius:3px;margin-top:12px;overflow:hidden}
 .progress i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
 .hint{font-size:12px;color:var(--muted);margin-top:6px}
-.gate{font-size:13px;color:#7a5a24;background:#fbf7f0;border:1px solid #ecdcbf;border-radius:10px;padding:10px 12px;margin:0 0 14px}
+.gate{font-size:13px;color:#111111;background:#e9e9eb;border:1px solid #d8d8db;border-radius:10px;padding:10px 12px;margin:0 0 14px}
 .check.locked{opacity:.55}
 .pulse{animation:pulse 1.2s ease 2}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(184,138,68,0)}50%{box-shadow:0 0 0 4px rgba(184,138,68,.45)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(184,148,78,0)}50%{box-shadow:0 0 0 4px rgba(184,148,78,.45)}}
 .check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
 .check:first-of-type{border-top:none}
 .check input{margin-top:4px;width:18px;height:18px;accent-color:var(--gold);flex:none}
@@ -82,18 +82,18 @@ label.f i{color:var(--gold);font-style:normal}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;transition:border-color .15s,background .15s}
 .opt input{margin-top:5px;accent-color:var(--gold)}
-.opt.on{border-color:var(--gold);background:#fbf7f0}
+.opt.on{border-color:var(--gold);background:#e9e9eb}
 .ot{font-size:13px;color:var(--ink-2)}
 .op{font-size:20px;font-weight:600;line-height:1.3}
 .os{font-size:12px;color:var(--muted)}
 .tag{display:inline-block;background:var(--gold);color:#fff;font-size:11px;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
 .same{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2);margin:2px 0 8px;cursor:pointer}
 .same input{width:16px;height:16px;accent-color:var(--gold);margin:0}
-input[readonly]{background:#f6f4ef;color:var(--ink-2)}
+input[readonly]{background:#e9e9eb;color:var(--ink-2)}
 .days{display:flex;gap:8px;flex-wrap:wrap}
 .days label{border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}
 .days input{display:none}
-.days label.on{border-color:var(--gold);background:#fbf7f0;font-weight:500}
+.days label.on{border-color:var(--gold);background:#e9e9eb;font-weight:500}
 .total{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--dark);color:var(--on-dark);font-size:14px}
 .total b{color:var(--gold);font-weight:500}
 .status{font-size:12px;color:var(--muted);margin-top:4px}
@@ -154,7 +154,7 @@ input[type=text],input[type=email],input[type=date],input[type=number],select,te
 .pending{font-size:14px}
 .hint,.status,.sec,.ot,.os,.same,.edit,.err,.ferr{font-size:14px}
 .gate{font-size:14px;color:var(--ink);background:var(--warm);border-color:var(--beige)}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(186,153,105,0)}50%{box-shadow:0 0 0 4px rgba(186,153,105,.45)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(184,148,78,0)}50%{box-shadow:0 0 0 4px rgba(184,148,78,.45)}}
 .check{font-size:16px}
 .check small{font-size:14px}
 .toast{font-size:14px}
