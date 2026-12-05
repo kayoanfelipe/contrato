@@ -446,7 +446,7 @@ const masks={
 form.rep_cpf.addEventListener('input',e=>{e.target.value=masks.cpf(e.target.value);});
 const dataBr=iso=>{const [y,m,d]=String(iso||'').split('-'); return d?`${d}/${m}/${y}`:'';};
 /* Meio de pagamento combinado na call (cláusula 5.2). */
-const MEIOS={pix:'Pix ou transferência bancária',link:'link de pagamento no cartão de crédito',cripto:'criptomoeda',payoneer:'Payoneer',lootrush:'LootRush',parcelado3:'pagamento em 3 (três) parcelas mensais, por um dos meios da cláusula 5.2'};
+const MEIOS={pix:'Pix ou transferência bancária',link:'link de pagamento no cartão de crédito',cripto:'criptomoeda',payoneer:'Payoneer',lootrush:'LootRush',parcelado3:'pagamento em 3 (três) parcelas mensais, por um dos meios da cláusula 5.2',parcelado:'pagamento parcelado, em parcelas mensais, por um dos meios da cláusula 5.2'};
 const meioTxt=m=>MEIOS[m]||'';
 /* Endereço da empresa igual ao do membro */
 const endMembro=()=>{ const f=form, uf=(f.uf.value||'').toUpperCase(); return f.rua.value&&f.numero.value?`${f.rua.value}, ${f.numero.value}${f.compl.value?', '+f.compl.value:''}, ${f.bairro.value}, ${f.cidade.value}/${uf}, CEP ${f.cep.value}`:''; };
@@ -662,7 +662,7 @@ const en=()=>patro()&&LANG==='en';
 const COTA_NOME={principal:'Parceiro principal',oficial:'Parceiro oficial',apoiador:'Apoiador'};
 const COTA_EN={principal:'Main partner',oficial:'Official partner',apoiador:'Supporter'};
 const SEG_EN={'Plataforma':'Platform','SaaS':'SaaS','Fábrica':'Manufacturing','Nutracêutico':'Nutraceuticals','Direct response':'Direct response','Agência e mídia':'Agency and media','Financeiro e pagamentos':'Finance and payments','Bebida e charuto':'Drinks and cigars','Automóvel':'Automotive','Outros':'Other'};
-const MEIOS_EN={pix:'Pix or bank transfer',link:'payment link by credit card',cripto:'cryptocurrency',payoneer:'Payoneer',lootrush:'LootRush',parcelado3:'payment in 3 (three) monthly installments, by one of the methods in clause 5.2'};
+const MEIOS_EN={pix:'Pix or bank transfer',link:'payment link by credit card',cripto:'cryptocurrency',payoneer:'Payoneer',lootrush:'LootRush',parcelado3:'payment in 3 (three) monthly installments, by one of the methods in clause 5.2',parcelado:'payment in monthly installments, by one of the methods in clause 5.2'};
 const cotaTxt=c=>(en()?COTA_EN:COTA_NOME)[c]||'';
 const segTxt=s=>en()?(SEG_EN[s]||s||''):(s||'');
 const meioP=m=>en()?(MEIOS_EN[m]||''):meioTxt(m);
