@@ -190,10 +190,19 @@ input[readonly]{background:var(--warm)}
   <p class="lead">Leva uns 2 minutos. Com esses dados a gente monta o seu contrato, e você revisa tudo antes de aceitar. Os campos com <span style="color:var(--gold)">*</span> são obrigatórios.</p>
   <form id="form" autocomplete="on" novalidate>
   <div class="card">
+    <h2 id="ondeT">Onde você mora</h2>
+    <div class="seg" id="ondeSeg">
+      <label><input type="radio" name="onde" value="br" checked> No Brasil</label>
+      <label><input type="radio" name="onde" value="ext"> Fora do Brasil</label>
+    </div>
+  </div>
+
+  <div class="card">
     <h2>Dados pessoais</h2>
     <div class="grid">
       <div class="full"><label class="f" for="nome">Nome completo <i>*</i></label><input type="text" id="nome" name="nome" autocomplete="name" placeholder="Como está no documento"><div class="ferr"></div></div>
-      <div><label class="f" for="cpf">CPF <i>*</i></label><input type="text" id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00"><div class="ferr"></div></div>
+      <div class="mbr"><label class="f" for="cpf">CPF <i>*</i></label><input type="text" id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00"><div class="ferr"></div></div>
+      <div class="mex hide"><label class="f" for="doc">Passaporte <i>*</i></label><input type="text" id="doc" name="doc" placeholder="Número do passaporte" disabled><div class="ferr"></div></div>
       <div><label class="f" for="nasc">Data de nascimento <i>*</i></label><input type="date" id="nasc" name="nasc" autocomplete="bday"><div class="ferr"></div></div>
       <div><label class="f" for="nac">Nacionalidade <i>*</i></label><input type="text" id="nac" name="nac" value="brasileiro(a)"><div class="ferr"></div></div>
       <div><label class="f" for="prof">Profissão <i>*</i></label><input type="text" id="prof" name="prof" placeholder="Ex.: empresário(a)"><div class="ferr"></div></div>
@@ -202,8 +211,14 @@ input[readonly]{background:var(--warm)}
 
   <div class="card">
     <h2>Endereço</h2>
-    <p class="sec">Comece pelo CEP: rua, bairro e cidade aparecem sozinhos.</p>
-    <div class="grid">
+    <p class="sec mbr">Comece pelo CEP: rua, bairro e cidade aparecem sozinhos.</p>
+    <p class="sec mex hide" id="secEx">Como está no seu comprovante de endereço.</p>
+    <div class="grid mex hide">
+      <div><label class="f" for="pais">País <i>*</i></label><input type="text" id="pais" name="pais" autocomplete="country-name" placeholder="Ex.: Estados Unidos" disabled><div class="ferr"></div></div>
+      <div><label class="f" for="cidadeex">Cidade <i>*</i></label><input type="text" id="cidadeex" name="cidadeex" autocomplete="address-level2" disabled><div class="ferr"></div></div>
+      <div class="full"><label class="f" for="endex">Endereço, com código postal <i>*</i></label><input type="text" id="endex" name="endex" autocomplete="street-address" placeholder="Rua, número, complemento, código postal" disabled><div class="ferr"></div></div>
+    </div>
+    <div class="grid mbr">
       <div><label class="f" for="cep">CEP <i>*</i></label><input type="text" id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"><div class="status" id="cepSt"></div><div class="ferr"></div></div>
       <div></div>
       <div class="full"><label class="f" for="rua">Rua <i>*</i></label><input type="text" id="rua" name="rua" autocomplete="address-line1"><div class="ferr"></div></div>
@@ -232,12 +247,15 @@ input[readonly]{background:var(--warm)}
       <label><input type="radio" name="pagador" value="cnpj"> Minha empresa (CNPJ)</label>
     </div>
     <div class="grid hide" id="pjFields" style="margin-top:16px">
-      <div><label class="f" for="cnpj">CNPJ <i>*</i></label><input type="text" id="cnpj" name="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"><div class="status" id="cnpjSt"></div><div class="ferr"></div></div>
+      <div class="mbr"><label class="f" for="cnpj">CNPJ <i>*</i></label><input type="text" id="cnpj" name="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"><div class="status" id="cnpjSt"></div><div class="ferr"></div></div>
+      <div class="mex hide"><label class="f" for="m_reg">Número de registro da empresa <i>*</i></label><input type="text" id="m_reg" name="reg" placeholder="Ex.: EIN, Company Number" disabled><div class="ferr"></div></div>
       <div><label class="f" for="emailnf">E-mail para a nota fiscal <i>*</i></label><input type="email" id="emailnf" name="emailnf"><div class="ferr"></div></div>
       <div class="full"><label class="f" for="rs">Razão social <i>*</i></label><input type="text" id="rs" name="rs"><div class="ferr"></div></div>
+      <div class="full mex hide"><label class="f" for="paispj">País da empresa <i>*</i></label><input type="text" id="paispj" name="paispj" placeholder="Ex.: Estados Unidos" disabled><div class="ferr"></div></div>
       <div class="full"><label class="f" for="endpj">Endereço da empresa <i>*</i></label><label class="same"><input type="checkbox" id="endpjIgual" name="endpj_igual" value="sim"> Mesmo endereço do membro</label><input type="text" id="endpj" name="endpj"><div class="ferr"></div></div>
       <div><label class="f" for="rep_nome">Quem assina pela empresa <i>*</i></label><input type="text" id="rep_nome" name="rep_nome" placeholder="Nome completo"><div class="ferr"></div></div>
-      <div><label class="f" for="rep_cpf">CPF de quem assina <i>*</i></label><input type="text" id="rep_cpf" name="rep_cpf" inputmode="numeric" placeholder="000.000.000-00"><div class="ferr"></div></div>
+      <div class="mbr"><label class="f" for="rep_cpf">CPF de quem assina <i>*</i></label><input type="text" id="rep_cpf" name="rep_cpf" inputmode="numeric" placeholder="000.000.000-00"><div class="ferr"></div></div>
+      <div class="mex hide"><label class="f" for="rep_doc">Passaporte ou documento de quem assina <i>*</i></label><input type="text" id="rep_doc" name="rep_doc" placeholder="Número do documento" disabled><div class="ferr"></div></div>
     </div>
   </div>
 
@@ -450,17 +468,28 @@ const masks={
   cep:s=>digits(s).slice(0,8).replace(/(\d{5})(\d)/,'$1-$2'),
   tel:s=>{const d=digits(s).slice(0,11); return d.length>10? d.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3') : d.replace(/(\d{2})(\d{0,4})(\d{0,4})/,(m,a,b,c)=>a?`(${a}) ${b}${c?'-'+c:''}`:'');}
 };
-['cpf','cnpj','cep','tel'].forEach(k=>form[k].addEventListener('input',e=>{e.target.value=masks[k](e.target.value);}));
+['cpf','cnpj','cep','tel'].forEach(k=>form[k].addEventListener('input',e=>{ if(k==='tel'&&fora()) return; e.target.value=masks[k](e.target.value);}));
+/* Membro de fora do Brasil (05/12/2026): passaporte, país, cidade e endereço com código postal; empresa de fora com registro e país. */
+const fora=()=>form.onde.value==='ext';
+let ondeTocado=false;
+function ondeAplica(){
+  const X=fora();
+  $$('#form .mbr').forEach(el=>{ el.classList.toggle('hide',X); el.querySelectorAll('input').forEach(i=>i.disabled=X); });
+  $$('#form .mex').forEach(el=>{ el.classList.toggle('hide',!X); el.querySelectorAll('input').forEach(i=>i.disabled=!X); });
+  if(X&&form.nac.value==='brasileiro(a)') form.nac.value='';
+  if(!X&&!form.nac.value.trim()) form.nac.value='brasileiro(a)';
+  if(X&&/^\(\d/.test(form.tel.value)) form.tel.value='+55 '+form.tel.value;
+}
 form.rep_cpf.addEventListener('input',e=>{e.target.value=masks.cpf(e.target.value);});
 const dataBr=iso=>{const [y,m,d]=String(iso||'').split('-'); return d?`${d}/${m}/${y}`:'';};
 /* Meio de pagamento combinado na call (cláusula 5.2). */
 const MEIOS={pix:'Pix ou transferência bancária',link:'link de pagamento no cartão de crédito',cripto:'criptomoeda',payoneer:'Payoneer',lootrush:'LootRush',parcelado3:'pagamento em 3 (três) parcelas mensais, por um dos meios da cláusula 5.2',parcelado:'pagamento parcelado, em parcelas mensais, por um dos meios da cláusula 5.2'};
 const meioTxt=m=>MEIOS[m]||'';
 /* Endereço da empresa igual ao do membro */
-const endMembro=()=>{ const f=form, uf=(f.uf.value||'').toUpperCase(); return f.rua.value&&f.numero.value?`${f.rua.value}, ${f.numero.value}${f.compl.value?', '+f.compl.value:''}, ${f.bairro.value}, ${f.cidade.value}/${uf}, CEP ${f.cep.value}`:''; };
+const endMembro=()=>{ const f=form, uf=(f.uf.value||'').toUpperCase(); if(fora()) return f.endex.value&&f.cidadeex.value&&f.pais.value?`${f.endex.value}, ${f.cidadeex.value}, ${f.pais.value}`:''; return f.rua.value&&f.numero.value?`${f.rua.value}, ${f.numero.value}${f.compl.value?', '+f.compl.value:''}, ${f.bairro.value}, ${f.cidade.value}/${uf}, CEP ${f.cep.value}`:''; };
 function syncEnd(){ const on=form.endpj_igual.checked; form.endpj.readOnly=on; if(on){ form.endpj.value=endMembro(); clearErr(form.endpj); } }
 form.endpj_igual.addEventListener('change',syncEnd);
-['cep','rua','numero','compl','bairro','cidade','uf'].forEach(k=>form[k].addEventListener('input',()=>{ if(form.endpj_igual.checked) form.endpj.value=endMembro(); }));
+['cep','rua','numero','compl','bairro','cidade','uf','endex','cidadeex','pais'].forEach(k=>form[k].addEventListener('input',()=>{ if(form.endpj_igual.checked) form.endpj.value=endMembro(); }));
 function cpfOk(c){c=digits(c); if(c.length!==11||/^(\d)\1+$/.test(c)) return false;
   for(let t=9;t<11;t++){let s=0;for(let i=0;i<t;i++) s+=+c[i]*(t+1-i); if(((s*10)%11)%10!==+c[t]) return false;} return true;}
 function cnpjOk(c){c=digits(c); if(c.length!==14||/^(\d)\1+$/.test(c)) return false;
@@ -499,43 +528,59 @@ function updPrices(){
     ? `Valor do contrato: <b>${dinheiro(+C.anual,moedaDe(),'pt')}</b>, por 12 meses.<br>Combinado com o The Group: <b>${esc(meioTxt(C.meio))}</b>, ${esc(C.condicoes||'')}.`
     : `As condições de pagamento são combinadas com o The Group.`;
 }
-form.addEventListener('change',()=>{ $('#pjFields').classList.toggle('hide',form.pagador.value==='cpf'); updPrices(); });
+form.addEventListener('change',e=>{ if(e.target.name==='onde'){ ondeTocado=true; $$('#form .bad').forEach(clearErr); ondeAplica(); syncEnd(); textosForm(); } $('#pjFields').classList.toggle('hide',form.pagador.value==='cpf'); updPrices(); });
 function setErr(el,msg){ el.classList.add('bad'); const e=el.parentElement.querySelector('.ferr'); if(e){ e.dataset.pt=msg; e.textContent=enM()&&ERR_M_EN[msg]?ERR_M_EN[msg]:msg; } }
 const ERR_M_EN={'Coloque o nome completo.':'Enter your full name.','Coloque o CPF.':'Enter your CPF.','Esse CPF não é válido. Confira os números.':'This CPF is not valid. Check the numbers.',
   'Coloque a data de nascimento.':'Enter your date of birth.','Coloque a nacionalidade.':'Enter your nationality.','Coloque a profissão.':'Enter your occupation.','Coloque o CEP.':'Enter the CEP.','O CEP tem 8 números.':'The CEP has 8 digits.',
   'Coloque a rua.':'Enter the street.','Coloque o número (ou s/n).':'Enter the number (or s/n).','Coloque o bairro.':'Enter the neighborhood.','Coloque a cidade.':'Enter the city.','Coloque a UF.':'Enter the state (UF).',
   'Coloque o e-mail.':'Enter your email.','Esse e-mail parece incompleto.':'This email looks incomplete.','Coloque o celular.':'Enter your mobile number.','Coloque o DDD e o número.':'Enter the area code and number.',
   'Coloque o CNPJ.':'Enter the CNPJ.','Esse CNPJ não é válido. Confira os números.':'This CNPJ is not valid. Check the numbers.','Coloque a razão social.':'Enter the legal name (razão social).','Coloque o endereço da empresa.':'Enter the company address.',
-  'Coloque o nome completo de quem assina.':'Enter the full name of the signer.','Coloque o CPF de quem assina.':'Enter the CPF of the signer.','Coloque o e-mail da nota fiscal.':'Enter the invoice email.'};
+  'Coloque o nome completo de quem assina.':'Enter the full name of the signer.','Coloque o CPF de quem assina.':'Enter the CPF of the signer.','Coloque o e-mail da nota fiscal.':'Enter the invoice email.',
+  'Coloque o número do passaporte.':'Enter your passport number.','Confira o número do passaporte.':'Check your passport number.','Coloque o país onde você mora.':'Enter the country where you live.','Coloque o endereço, com o código postal.':'Enter your address, with the postal code.',
+  'Coloque o número com o código do país.':'Enter the number with the country code.','Coloque o nome legal da empresa.':'Enter the company legal name.','Coloque o número de registro da empresa.':'Enter the company registration number.',
+  'Coloque o país da empresa.':'Enter the company country.','Coloque o passaporte ou documento de quem assina.':'Enter the passport or ID number of the signer.'};
 function clearErr(el){ el.classList.remove('bad'); const e=el.parentElement.querySelector('.ferr'); if(e) e.textContent=''; }
 form.addEventListener('input',e=>{ if(e.target.classList.contains('bad')) clearErr(e.target); });
 function validar(){
-  const f=form, erros=[];
+  const f=form, erros=[], X=fora();
   const req=(k,msg)=>{ if(!String(f[k].value).trim()){ setErr(f[k],msg); erros.push(f[k]); return false;} clearErr(f[k]); return true; };
   req('nome','Coloque o nome completo.');
-  if(req('cpf','Coloque o CPF.') && !cpfOk(f.cpf.value)){ setErr(f.cpf,'Esse CPF não é válido. Confira os números.'); erros.push(f.cpf); }
+  if(X){ if(req('doc','Coloque o número do passaporte.') && f.doc.value.replace(/\s/g,'').length<5){ setErr(f.doc,'Confira o número do passaporte.'); erros.push(f.doc); } }
+  else if(req('cpf','Coloque o CPF.') && !cpfOk(f.cpf.value)){ setErr(f.cpf,'Esse CPF não é válido. Confira os números.'); erros.push(f.cpf); }
   req('nasc','Coloque a data de nascimento.');
   req('nac','Coloque a nacionalidade.');
   req('prof','Coloque a profissão.');
+  if(X){ req('pais','Coloque o país onde você mora.'); req('cidadeex','Coloque a cidade.'); req('endex','Coloque o endereço, com o código postal.'); } else {
   if(req('cep','Coloque o CEP.') && digits(f.cep.value).length!==8){ setErr(f.cep,'O CEP tem 8 números.'); erros.push(f.cep); }
-  req('rua','Coloque a rua.'); req('numero','Coloque o número (ou s/n).'); req('bairro','Coloque o bairro.'); req('cidade','Coloque a cidade.'); req('uf','Coloque a UF.');
+  req('rua','Coloque a rua.'); req('numero','Coloque o número (ou s/n).'); req('bairro','Coloque o bairro.'); req('cidade','Coloque a cidade.'); req('uf','Coloque a UF.'); }
   if(req('email','Coloque o e-mail.') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value)){ setErr(f.email,'Esse e-mail parece incompleto.'); erros.push(f.email); }
-  if(req('tel','Coloque o celular.') && digits(f.tel.value).length<10){ setErr(f.tel,'Coloque o DDD e o número.'); erros.push(f.tel); }
+  if(req('tel','Coloque o celular.') && digits(f.tel.value).length<(X?8:10)){ setErr(f.tel,X?'Coloque o número com o código do país.':'Coloque o DDD e o número.'); erros.push(f.tel); }
   if(f.pagador.value!=='cpf'){
-    if(req('cnpj','Coloque o CNPJ.') && !cnpjOk(f.cnpj.value)){ setErr(f.cnpj,'Esse CNPJ não é válido. Confira os números.'); erros.push(f.cnpj); }
-    req('rs','Coloque a razão social.'); req('endpj','Coloque o endereço da empresa.'); req('rep_nome','Coloque o nome completo de quem assina.');
-    if(req('rep_cpf','Coloque o CPF de quem assina.') && !cpfOk(f.rep_cpf.value)){ setErr(f.rep_cpf,'Esse CPF não é válido. Confira os números.'); erros.push(f.rep_cpf); }
+    if(X){ req('reg','Coloque o número de registro da empresa.'); }
+    else if(req('cnpj','Coloque o CNPJ.') && !cnpjOk(f.cnpj.value)){ setErr(f.cnpj,'Esse CNPJ não é válido. Confira os números.'); erros.push(f.cnpj); }
+    req('rs',X?'Coloque o nome legal da empresa.':'Coloque a razão social.'); if(X) req('paispj','Coloque o país da empresa.'); req('endpj','Coloque o endereço da empresa.'); req('rep_nome','Coloque o nome completo de quem assina.');
+    if(X) req('rep_doc','Coloque o passaporte ou documento de quem assina.');
+    else if(req('rep_cpf','Coloque o CPF de quem assina.') && !cpfOk(f.rep_cpf.value)){ setErr(f.rep_cpf,'Esse CPF não é válido. Confira os números.'); erros.push(f.rep_cpf); }
     if(req('emailnf','Coloque o e-mail da nota fiscal.') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.emailnf.value)){ setErr(f.emailnf,'Esse e-mail parece incompleto.'); erros.push(f.emailnf); }
   }
   if(erros.length){ erros[0].scrollIntoView({behavior:'smooth',block:'center'}); erros[0].focus({preventScroll:true}); toast(erros.length===1?tc('Falta 1 campo.','1 field missing.'):tc(`Faltam ${erros.length} campos.`,`${erros.length} fields missing.`)); return false; }
   return true;
 }
 function coletar(){
-  const d=Object.fromEntries(new FormData(form));
-  d.uf=(d.uf||'').toUpperCase();
-  d.end=`${d.rua}, ${d.numero}${d.compl?', '+d.compl:''}, ${d.bairro}, ${d.cidade}/${d.uf}, CEP ${d.cep}`;
-  if(d.pagador==='cpf'){ ['cnpj','rs','endpj','rep','rep_nome','rep_cpf','emailnf','endpj_igual'].forEach(k=>delete d[k]); }
-  else { d.rep_nome=d.rep_nome.trim(); d.rep=`${d.rep_nome}, CPF ${d.rep_cpf}`; }
+  const d=Object.fromEntries(new FormData(form)), X=fora();
+  delete d.onde;
+  if(X){
+    d.estrangeiro='1'; d.cidade=d.cidadeex;
+    d.end=`${d.endex}, ${d.cidade}, ${d.pais}`;
+    ['cidadeex','cpf','cep','rua','numero','compl','bairro','uf'].forEach(k=>delete d[k]);
+  } else {
+    d.uf=(d.uf||'').toUpperCase();
+    d.end=`${d.rua}, ${d.numero}${d.compl?', '+d.compl:''}, ${d.bairro}, ${d.cidade}/${d.uf}, CEP ${d.cep}`;
+    ['estrangeiro','doc','pais','cidadeex','endex'].forEach(k=>delete d[k]);
+  }
+  if(d.pagador==='cpf'){ ['cnpj','rs','endpj','rep','rep_nome','rep_cpf','rep_doc','reg','paispj','emailnf','endpj_igual'].forEach(k=>delete d[k]); }
+  else if(X){ d.rep_nome=d.rep_nome.trim(); d.rep=`${d.rep_nome}, documento ${d.rep_doc}`; ['cnpj','rep_cpf'].forEach(k=>delete d[k]); }
+  else { d.rep_nome=d.rep_nome.trim(); d.rep=`${d.rep_nome}, CPF ${d.rep_cpf}`; ['reg','paispj','rep_doc'].forEach(k=>delete d[k]); }
   return d;
 }
 function preencheForm(d){ form.endpj_igual.checked=d.endpj_igual==='sim'; for(const k in d){ if(k==='endpj_igual') continue; const el=form.elements[k]; if(!el) continue; if(el instanceof RadioNodeList||el.length&&el[0]&&el[0].type==='radio'){ [...el].forEach(r=>r.checked=r.value===d[k]); } else el.value=d[k]; } }
@@ -562,8 +607,8 @@ function montar(d){
 
 <h3>As partes</h3>
 <p><b>THE GROUP LTDA</b>, sociedade empresária limitada inscrita no CNPJ sob o nº 68.185.930/0001-09, com sede em Florianópolis/SC, e-mail contato@ogrupo.com.br, neste ato representada pelo seu administrador, Kayoan Felipe Guadagnini, daqui em diante chamada <b>THE GROUP</b>.</p>
-<p>${v(d.nome)}, ${v(d.nac)}, ${v(d.prof)}, inscrito(a) no CPF sob o nº ${v(d.cpf)}, nascido(a) em ${v(d.nasc&&dt(d.nasc))}, residente em ${v(d.end)}, e-mail ${v(d.email)}, telefone ${v(d.tel)}, daqui em diante chamado(a) <b>MEMBRO</b>.</p>
-${pj?`<p>${v(d.rs)}, inscrita no CNPJ sob o nº ${v(d.cnpj)}, com sede em ${v(d.endpj)}, representada por ${d.rep_nome?`${v(d.rep_nome)}, inscrito(a) no CPF sob o nº ${v(d.rep_cpf)}`:v(d.rep)}, daqui em diante chamada <b>RESPONSÁVEL FINANCEIRA</b>.</p>`:''}
+<p>${v(d.nome)}, ${v(d.nac)}, ${v(d.prof)}, ${d.estrangeiro?`portador(a) do passaporte nº ${v(d.doc)}`:`inscrito(a) no CPF sob o nº ${v(d.cpf)}`}, nascido(a) em ${v(d.nasc&&dt(d.nasc))}, residente em ${v(d.end)}, e-mail ${v(d.email)}, telefone ${v(d.tel)}, daqui em diante chamado(a) <b>MEMBRO</b>.</p>
+${pj&&d.estrangeiro&&d.pagador==='cnpj'?`<p>${v(d.rs)}, sociedade constituída e registrada no exterior (país: ${v(d.paispj)}), sob o nº ${v(d.reg)}, com sede em ${v(d.endpj)}, representada por ${v(d.rep_nome)}, portador(a) do documento de identificação nº ${v(d.rep_doc)}, daqui em diante chamada <b>RESPONSÁVEL FINANCEIRA</b>.</p>`:pj?`<p>${v(d.rs)}, inscrita no CNPJ sob o nº ${v(d.cnpj)}, com sede em ${v(d.endpj)}, representada por ${d.rep_nome?`${v(d.rep_nome)}, inscrito(a) no CPF sob o nº ${v(d.rep_cpf)}`:v(d.rep)}, daqui em diante chamada <b>RESPONSÁVEL FINANCEIRA</b>.</p>`:''}
 <p>As partes celebram este contrato, que se rege pelas cláusulas abaixo.</p>
 
 <h3>1. O que é o The Group</h3>
@@ -1332,7 +1377,7 @@ function textosForm(){
   $('#saudP').textContent=tc(`${(C.nome||'').split(' ')[0]}, faltam só os seus dados.`,`${(C.nome||'').split(' ')[0]}, we just need your details.`);
   p.querySelector('.lead').innerHTML=tc('Leva uns 2 minutos. Com esses dados a gente monta o seu contrato, e você revisa tudo antes de aceitar. Os campos com <span style="color:var(--gold)">*</span> são obrigatórios.',
     'It takes about 2 minutes. We use these details to put together your contract, and you review everything before accepting. Fields marked <span style="color:var(--gold)">*</span> are required.');
-  const h=p.querySelectorAll('.card h2'); [['Dados pessoais','Personal details'],['Endereço','Address'],['Contato','Contact'],['Quem paga','Who pays'],['Pagamento','Payment']].forEach(([a,b],i)=>{ if(h[i]) h[i].textContent=tc(a,b); });
+  const h=p.querySelectorAll('.card h2:not(#ondeT)'); [['Dados pessoais','Personal details'],['Endereço','Address'],['Contato','Contact'],['Quem paga','Who pays'],['Pagamento','Payment']].forEach(([a,b],i)=>{ if(h[i]) h[i].textContent=tc(a,b); });
   p.querySelector('p.sec').textContent=tc('Comece pelo CEP: rua, bairro e cidade aparecem sozinhos.','Start with the CEP (Brazilian postal code): street, neighborhood and city fill in automatically.');
   const L=(id,pt,en)=>{ const l=p.querySelector(`label.f[for=${id}]`); if(l) l.firstChild.textContent=tc(pt,en)+(l.querySelector('i')?' ':''); };
   L('nome','Nome completo','Full name'); L('cpf','CPF','CPF (Brazilian taxpayer ID)'); L('nasc','Data de nascimento','Date of birth'); L('nac','Nacionalidade','Nationality'); L('prof','Profissão','Occupation');
@@ -1343,7 +1388,18 @@ function textosForm(){
   form.nome.placeholder=tc('Como está no documento','As it appears on your ID'); form.prof.placeholder=tc('Ex.: empresário(a)','E.g. entrepreneur');
   form.numero.placeholder=tc('Sem número? Escreva s/n','No number? Write s/n'); form.compl.placeholder=tc('Apto, bloco, sala','Apt, building, suite'); form.email.placeholder=tc('voce@empresa.com','you@company.com');
   form.rep_nome.placeholder=tc('Nome completo','Full name');
-  p.querySelectorAll('.seg label').forEach(l=>{ const v_=l.querySelector('input').value; l.lastChild.textContent=' '+(v_==='cpf'?tc('Eu, no meu CPF','Me, under my CPF'):tc('Minha empresa (CNPJ)','My company (CNPJ)')); });
+  const X=fora();
+  p.querySelectorAll('.seg:not(#ondeSeg) label').forEach(l=>{ const v_=l.querySelector('input').value; l.lastChild.textContent=' '+(v_==='cpf'?(X?tc('Eu mesmo(a)','Myself'):tc('Eu, no meu CPF','Me, under my CPF')):(X?tc('Minha empresa','My company'):tc('Minha empresa (CNPJ)','My company (CNPJ)'))); });
+  $('#ondeT').textContent=tc('Onde você mora','Where you live');
+  $$('#ondeSeg label').forEach(l=>{ const v_=l.querySelector('input').value; l.lastChild.textContent=' '+(v_==='br'?tc('No Brasil','In Brazil'):tc('Fora do Brasil','Outside Brazil')); });
+  $('#secEx').textContent=tc('Como está no seu comprovante de endereço.','As it appears on your proof of address.');
+  L('doc','Passaporte','Passport'); L('pais','País','Country'); L('cidadeex','Cidade','City'); L('endex','Endereço, com código postal','Address, with postal code');
+  L('m_reg','Número de registro da empresa','Company registration number'); L('paispj','País da empresa','Company country'); L('rep_doc','Passaporte ou documento de quem assina','Passport or ID of the signer');
+  if(X){ L('rs','Nome legal da empresa','Company legal name'); L('endpj','Endereço da sede, com código postal','Headquarters address, with postal code'); L('emailnf','E-mail para a nota fiscal (invoice)','Email for the invoice'); L('tel','Celular (WhatsApp), com código do país','Mobile (WhatsApp), with country code'); }
+  form.doc.placeholder=tc('Número do passaporte','Passport number'); form.pais.placeholder=form.paispj.placeholder=tc('Ex.: Estados Unidos','E.g. United States');
+  form.endex.placeholder=tc('Rua, número, complemento, código postal','Street, number, unit, postal code'); form.reg.placeholder=tc('Ex.: EIN, Company Number','E.g. EIN, Company Number');
+  form.rep_doc.placeholder=tc('Número do documento','Document number'); form.nac.placeholder=X?tc('Ex.: americano(a)','E.g. American'):'';
+  form.tel.placeholder=X?'+1 415 555 0123':'(00) 00000-0000';
   const sm=p.querySelector('label.same'); if(sm) sm.lastChild.textContent=' '+tc('Mesmo endereço do membro','Same address as the member');
   const b=$('#verContrato'); if(!b.disabled) b.textContent=tc('Ver meu contrato','See my contract');
   updPrices();
@@ -1392,8 +1448,8 @@ function montarMen(d){
 
 <h3>The parties</h3>
 <p><b>THE GROUP LTDA</b>, a Brazilian limited liability company registered with the CNPJ under No. 68.185.930/0001-09, headquartered in Florianópolis, Santa Catarina, Brazil, email contato@ogrupo.com.br, represented herein by its managing officer, Kayoan Felipe Guadagnini, hereinafter <b>THE GROUP</b>.</p>
-<p>${v(d.nome)}, ${v(d.nac)}, ${v(d.prof)}, holder of CPF No. ${v(d.cpf)}, born on ${v(d.nasc&&dtEn(d.nasc))}, residing at ${v(d.end)}, email ${v(d.email)}, phone ${v(d.tel)}, hereinafter the <b>MEMBER</b>.</p>
-${pj?`<p>${v(d.rs)}, registered with the CNPJ under No. ${v(d.cnpj)}, headquartered at ${v(d.endpj)}, represented by ${d.rep_nome?`${v(d.rep_nome)}, holder of CPF No. ${v(d.rep_cpf)}`:v(d.rep)}, hereinafter the <b>PAYING PARTY</b>.</p>`:''}
+<p>${v(d.nome)}, ${v(d.nac)}, ${v(d.prof)}, ${d.estrangeiro?`holder of passport No. ${v(d.doc)}`:`holder of CPF No. ${v(d.cpf)}`}, born on ${v(d.nasc&&dtEn(d.nasc))}, residing at ${v(d.end)}, email ${v(d.email)}, phone ${v(d.tel)}, hereinafter the <b>MEMBER</b>.</p>
+${pj&&d.estrangeiro&&d.pagador==='cnpj'?`<p>${v(d.rs)}, a company incorporated and registered abroad (country: ${v(d.paispj)}), under No. ${v(d.reg)}, headquartered at ${v(d.endpj)}, represented by ${v(d.rep_nome)}, holder of identification document No. ${v(d.rep_doc)}, hereinafter the <b>PAYING PARTY</b>.</p>`:pj?`<p>${v(d.rs)}, registered with the CNPJ under No. ${v(d.cnpj)}, headquartered at ${v(d.endpj)}, represented by ${d.rep_nome?`${v(d.rep_nome)}, holder of CPF No. ${v(d.rep_cpf)}`:v(d.rep)}, hereinafter the <b>PAYING PARTY</b>.</p>`:''}
 <p>The parties enter into this contract, governed by the clauses below.</p>
 
 <h3>1. What The Group is</h3>
@@ -1555,7 +1611,7 @@ function registroHtml(r,enReg=false){
     <div><span>Impressão digital do texto (SHA-256)</span>${esc(r.sha256)}</div>`;
   if(enReg) return `
     <div><span>Contract</span>${esc(C.numero)}</div>
-    <div><span>Accepted by</span>${esc(D.nome)} · CPF ${esc(D.cpf)}</div>
+    <div><span>Accepted by</span>${esc(D.nome)} · ${D.estrangeiro?`passport ${esc(D.doc)}`:`CPF ${esc(D.cpf)}`}</div>
     <div><span>Date and time</span>${quando.toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})} (Brasília time)</div>
     <div><span>Confirmation</span>${(r.aceite?.confirmacao||'código por e-mail')==='código por e-mail'?'code sent by email':esc(r.aceite.confirmacao)}</div>
     <div><span>IP</span>${esc(r.aceite?.ip||'')}</div>
@@ -1566,7 +1622,7 @@ function registroHtml(r,enReg=false){
     <div><span>Version accepted</span>Portuguese (the PDF has the accepted text)</div>`;
   return `
     <div><span>Contrato</span>${esc(C.numero)}</div>
-    <div><span>Aceito por</span>${esc(D.nome)} · CPF ${esc(D.cpf)}</div>
+    <div><span>Aceito por</span>${esc(D.nome)} · ${D.estrangeiro?`passaporte ${esc(D.doc)}`:`CPF ${esc(D.cpf)}`}</div>
     <div><span>Data e hora</span>${quando.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})} (horário de Brasília)</div>
     <div><span>Confirmação</span>${esc(r.aceite?.confirmacao||'código por e-mail')}</div>
     <div><span>IP</span>${esc(r.aceite?.ip||'')}</div>
@@ -1630,6 +1686,9 @@ function renderForm(){
   show('preencher');
   form.reset(); $$('#form .bad').forEach(clearErr);
   if(C.dados) preencheForm(C.dados); else { form.nome.value=C.nome||''; form.tel.value=C.telefone||''; }
+  form.onde.value=C.dados?(C.dados.estrangeiro?'ext':'br'):(enM()?'ext':'br'); ondeTocado=!!C.dados;
+  if(C.dados&&C.dados.estrangeiro){ form.cidadeex.value=C.dados.cidade||''; form.cidade.value=''; }
+  ondeAplica();
   syncEnd();
   textosForm();
   form.dispatchEvent(new Event('change')); updPrices(); window.scrollTo(0,0);
@@ -1674,7 +1733,7 @@ $('#langSw').addEventListener('click',e=>{
   mostraIdioma();
   if(!$('#preencherP').classList.contains('hide')){ textosFormP(); return; }
   if(!$('#preencherC').classList.contains('hide')){ textosFormC(); docC(); return; }
-  if(!$('#preencher').classList.contains('hide')){ textosForm(); $$('#form .ferr').forEach(e=>{ if(e.textContent&&e.dataset.pt) e.textContent=enM()&&ERR_M_EN[e.dataset.pt]?ERR_M_EN[e.dataset.pt]:e.dataset.pt; }); return; }
+  if(!$('#preencher').classList.contains('hide')){ if(!ondeTocado&&!C.dados){ form.onde.value=enM()?'ext':'br'; $$('#form .bad').forEach(clearErr); ondeAplica(); syncEnd(); } textosForm(); $$('#form .ferr').forEach(e=>{ if(e.textContent&&e.dataset.pt) e.textContent=enM()&&ERR_M_EN[e.dataset.pt]?ERR_M_EN[e.dataset.pt]:e.dataset.pt; }); return; }
   if(!$('#membro').classList.contains('hide')){
     const top=$('#contrato').scrollTop; renderContrato(true); $('#contrato').scrollTop=top;
     if(C.status==='aceito'||C.status==='pago') mostraFeito({aceito_em:C.aceito_em,sha256:C.sha256,aceite:C.aceite});
