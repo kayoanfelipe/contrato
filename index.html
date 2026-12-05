@@ -485,7 +485,7 @@ form.cnpj.addEventListener('input',async()=>{
 });
 function updPrices(){
   $('#total').innerHTML= C&&C.meio
-    ? `Valor do contrato: <b>${brl(+C.anual)}</b>, por 12 meses.<br>Combinado com o The Group: <b>${esc(meioTxt(C.meio))}</b>, ${esc(C.condicoes||'')}.`
+    ? `Valor do contrato: <b>${dinheiro(+C.anual,moedaDe(),'pt')}</b>, por 12 meses.<br>Combinado com o The Group: <b>${esc(meioTxt(C.meio))}</b>, ${esc(C.condicoes||'')}.`
     : `As condições de pagamento são combinadas com o The Group.`;
 }
 form.addEventListener('change',()=>{ $('#pjFields').classList.toggle('hide',form.pagador.value==='cpf'); updPrices(); });
@@ -569,14 +569,14 @@ ${patro?`<p>2.2. <b>Encontros presenciais.</b> Esta vaga não tem o tudo incluso
 ${patro?`<p>4.1. Este contrato vale por 12 (doze) meses, a partir da data em que o THE GROUP liberar o acesso do MEMBRO ao grupo, observada a cláusula 5.4.</p>`:ren?`<p>4.1. Este contrato vale por 12 (doze) meses, a partir de ${v(d.inicio&&dt(d.inicio))}, data em que termina o ciclo atual do MEMBRO.</p>`:`<p>4.1. Este contrato vale por 12 (doze) meses, a partir da data em que o THE GROUP confirmar o pagamento (ou o primeiro pagamento, quando o valor for pago em partes combinadas).</p>`}
 
 <h3>5. Valor e forma de pagamento</h3>
-<p>5.1. O valor deste contrato é de <b>${brl(anual)}${extenso(anual)}</b> pelo período de 12 (doze) meses.</p>
+<p>5.1. O valor deste contrato é de <b>${valorP(anual,moedaDe(d),'pt')}</b> pelo período de 12 (doze) meses.</p>
 ${patro?`<p>5.2. Esta vaga é paga pela RESPONSÁVEL FINANCEIRA, que é patrocinadora do The Group. O valor da cláusula 5.1 já está incluído na cota do contrato de patrocínio dela. O MEMBRO não paga nada por esta vaga.</p>
 <p>5.3. Este contrato não gera cobrança nem nota fiscal própria. A nota fiscal é emitida uma única vez, em nome da RESPONSÁVEL FINANCEIRA, pelo valor do contrato de patrocínio.</p>
 <p>5.4. A vaga vale enquanto o contrato de patrocínio da RESPONSÁVEL FINANCEIRA estiver ativo, dentro do prazo da cláusula 4.1. Se o patrocínio terminar antes, o THE GROUP avisa o MEMBRO e oferece a ele continuar no grupo pagando a própria vaga. Se o MEMBRO não aceitar, deixa o grupo, sem multa e sem dívida.</p>
 <p>5.5. A RESPONSÁVEL FINANCEIRA não recebe dados do MEMBRO nem acesso ao grupo por pagar a vaga. O MEMBRO segue todas as regras do grupo como qualquer outro membro.</p>`:`<p>5.2. O pagamento pode ser feito por um destes meios: (a) Pix ou transferência bancária, à vista ou em partes combinadas; (b) link de pagamento, no cartão de crédito, à vista ou parcelado, conforme as condições da plataforma; (c) criptomoeda; (d) Payoneer; (e) LootRush.</p>
 <p>5.3. O meio e as condições do pagamento foram combinados entre as partes antes deste aceite: ${v(meioTxt(d.meio))}, ${v(d.condicoes)}.</p>
 <p>5.4. No parcelamento pelo link de pagamento, as parcelas são cobradas pela plataforma no cartão do MEMBRO. Os juros e encargos do parcelamento, quando houver, ficam por conta do MEMBRO.</p>
-<p>5.5. Nos pagamentos em criptomoeda ou em moeda estrangeira, vale a cotação do dia do pagamento, e o valor recebido pelo THE GROUP precisa corresponder ao valor em reais da cláusula 5.1.</p>
+<p>5.5. ${moedaDe(d)==='USD'?'Nos pagamentos em criptomoeda ou em moeda diferente do dólar americano, vale a cotação do dia do pagamento, e o valor recebido pelo THE GROUP precisa corresponder ao valor em dólares americanos da cláusula 5.1.':'Nos pagamentos em criptomoeda ou em moeda estrangeira, vale a cotação do dia do pagamento, e o valor recebido pelo THE GROUP precisa corresponder ao valor em reais da cláusula 5.1.'}</p>
 <p>5.6. O THE GROUP emite nota fiscal de serviço do valor recebido, em nome ${pj?'da RESPONSÁVEL FINANCEIRA, enviada ao e-mail '+v(d.emailnf):'do MEMBRO, enviada ao e-mail '+v(d.email)}.</p>`}
 
 ${patro?`<div class="dest">
@@ -623,7 +623,7 @@ ${patro?`<p>10.1. <b>Direito de arrependimento.</b> O MEMBRO pode desistir deste
 
 <div class="dest">
 <h3 style="margin-top:0">11. Renovação</h3>
-<p>11.1. Ao fim dos 12 (doze) meses, o MEMBRO pode renovar por mais 12 (doze) meses, pelo valor de <b>${brl(renov)}${extenso(renov)}</b>, ${patro?'pago pelo próprio MEMBRO, por um dos meios aceitos pelo THE GROUP':'pago por um dos meios da cláusula 5.2'}.</p>
+<p>11.1. Ao fim dos 12 (doze) meses, o MEMBRO pode renovar por mais 12 (doze) meses, pelo valor de <b>${valorP(renov,moedaDe(d),'pt')}</b>, ${patro?'pago pelo próprio MEMBRO, por um dos meios aceitos pelo THE GROUP':'pago por um dos meios da cláusula 5.2'}.</p>
 <p>11.2. Pelo menos 60 (sessenta) dias antes do fim da vigência, o THE GROUP envia ao MEMBRO um resumo do seu ano no grupo e as condições da renovação.</p>
 <p>11.3. <b>A renovação só vale se o MEMBRO confirmar e fizer o pagamento combinado.</b> Nenhum valor é cobrado sozinho. Quem não confirmar até o fim da vigência deixa o grupo quando o contrato acabar, sem multa e sem dívida.</p>
 <p>11.4. Na renovação, os encontros presenciais não têm tudo incluso: o MEMBRO paga a própria parte em cada encontro e o ingresso da The House, que é informado antes de cada edição.</p>
@@ -1189,15 +1189,15 @@ function caixasC(){
 /* ---------- PÁGINA DO MEMBRO ---------- */
 let D=null, lido=false;
 function show(id){ ['carregando','invalido','preencher','preencherP','preencherC','membro'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id)); }
-function dadosContrato(){ return {...C.dados, id:C.numero, anual:C.anual, renov:C.renovacao, meio:C.meio, condicoes:C.condicoes, tipo:C.tipo, inicio:C.inicio||(C.dados&&C.dados.inicio)||''}; }
+function dadosContrato(){ return {...C.dados, id:C.numero, anual:C.anual, renov:C.renovacao, moeda:C.moeda||'BRL', meio:C.meio, condicoes:C.condicoes, tipo:C.tipo, inicio:C.inicio||(C.dados&&C.dados.inicio)||''}; }
 const ehRenov=()=>C&&C.tipo==='renovacao';
 const marca=()=>conv()?'The Group · Termos do convidado':patro()?tp('brand'):ehRenov()?'The Group · Contrato de renovação':'The Group · Contrato de adesão';
 function resumo(c){
   return `
-    <div><div class="k">Valor do contrato</div><div class="v">${brl(c.anual)}</div><div class="s">${c.patro?'Pago pelo patrocinador, dentro da cota dele. Você não paga nada por esta vaga':c.meio?`${esc(meioTxt(c.meio).replace(/^./,x=>x.toUpperCase()))}: ${esc(c.condicoes)}`:'Condições combinadas com o The Group'}</div></div>
+    <div><div class="k">Valor do contrato</div><div class="v">${dinheiro(c.anual,moedaDe(),'pt')}</div><div class="s">${c.patro?'Pago pelo patrocinador, dentro da cota dele. Você não paga nada por esta vaga':c.meio?`${esc(meioTxt(c.meio).replace(/^./,x=>x.toUpperCase()))}: ${esc(c.condicoes)}`:'Condições combinadas com o The Group'}</div></div>
     <div><div class="k">Vigência</div><div class="v">12 meses</div><div class="s">${ehRenov()&&D.inicio?`${esc(dt(D.inicio))} a ${esc(dt(fimVig(D.inicio)))}`:c.patro?'A partir da liberação do seu acesso, enquanto o patrocínio estiver ativo':'A partir da confirmação do pagamento'}</div></div>
     ${c.patro?`<div><div class="k">Encontros</div><div class="v">Sem tudo incluso</div><div class="s">Na The House você não paga a entrada. Hospedagem, deslocamento e a sua parte nos encontros mensais ficam com você</div></div>`:ehRenov()?`<div><div class="k">Encontros</div><div class="v">Você paga a sua parte</div><div class="s">Em cada encontro mensal, e o ingresso da The House é informado antes de cada edição</div></div>`:`<div><div class="k">Primeiro ano</div><div class="v">Tudo incluso</div><div class="s">The House com hospedagem e refeição nos encontros mensais. A passagem fica com você</div></div>`}
-    <div><div class="k">Renovação</div><div class="v">${brl(c.renov)}</div><div class="s">Só se você confirmar e pagar. Nada é cobrado sozinho</div></div>`;
+    <div><div class="k">Renovação</div><div class="v">${dinheiro(c.renov,moedaDe(),'pt')}</div><div class="s">Só se você confirmar e pagar. Nada é cobrado sozinho</div></div>`;
 }
 function registroHtml(r,enReg=false){
   const quando=new Date(r.aceito_em);
@@ -1280,7 +1280,7 @@ function renderContrato(manter=false){
   $('#anuBox').classList.toggle('hide',!CV);
   if(CV){ $('#caixasCard').innerHTML=caixasC(); $('#corrigir').textContent='Corrigir meus dados'; $('#aceitar').textContent='Aceitar os termos'; $('#contrato').previousElementSibling.textContent='Termos'; }
   else if(P){ const marcados=$$('.ck').filter(x=>x.checked).map(x=>x.value); $('#caixasCard').innerHTML=caixasP(); $$('.ck').forEach(x=>x.checked=marcados.includes(x.value)); $('#imgCard').classList.add('hide'); textosMembroP(); }
-  else { $$('.vRenov').forEach(e=>e.textContent=brl(c.renov)); const sa=document.querySelector('.ck[value="saida e atraso"]'); if(sa&&c.patro) sa.nextElementSibling.innerHTML='Entendi a regra de <b>saída</b> e a do <b>patrocínio</b>.<small>Esta vaga é paga pelo patrocinador. Eu não pago nada por ela e posso sair quando quiser, sem multa. Se o patrocínio acabar, posso continuar pagando a minha vaga ou deixar o grupo.</small>'; }
+  else { $$('.vRenov').forEach(e=>e.textContent=dinheiro(c.renov,moedaDe(),'pt')); const sa=document.querySelector('.ck[value="saida e atraso"]'); if(sa&&c.patro) sa.nextElementSibling.innerHTML='Entendi a regra de <b>saída</b> e a do <b>patrocínio</b>.<small>Esta vaga é paga pelo patrocinador. Eu não pago nada por ela e posso sair quando quiser, sem multa. Se o patrocínio acabar, posso continuar pagando a minha vaga ou deixar o grupo.</small>'; }
   $('#emailMask').textContent=(P?D.rep_email:D.email)||'';
   $('#corrigir').classList.toggle('hide',!(C.modo==='membro'&&C.status==='preenchido'));
   if(C.status==='aceito'||C.status==='pago'){ mostraFeito({aceito_em:C.aceito_em,sha256:C.sha256,aceite:C.aceite}); lido=true; return; }
