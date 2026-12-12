@@ -318,11 +318,7 @@ input[readonly]{background:var(--warm)}
   <div class="card">
     <h2>Seus dados</h2>
     <div class="grid">
-      <div class="full"><label class="f" for="c_nome">Nome completo <i>*</i></label><input type="text" id="c_nome" name="nome" autocomplete="name" placeholder="Como está no documento"><div class="ferr"></div></div>
-      <div class="full"><label class="f" id="c_docTl">Documento <i>*</i></label><div class="seg" id="c_docT"><label><input type="radio" name="doctipo" value="cpf" checked> <span id="c_docT1">CPF (Brasil)</span></label><label><input type="radio" name="doctipo" value="passaporte"> <span id="c_docT2">Passaporte (fora do Brasil)</span></label></div></div>
-      <div id="c_cpfW"><label class="f" for="c_cpf">CPF <i>*</i></label><input type="text" id="c_cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00"><div class="ferr"></div></div>
-      <div id="c_docW" class="hide"><label class="f" for="c_doc">Número do passaporte <i>*</i></label><input type="text" id="c_doc" name="doc" autocomplete="off"><div class="ferr"></div></div>
-      <div id="c_paisW" class="hide"><label class="f" for="c_pais">País do passaporte <i>*</i></label><input type="text" id="c_pais" name="pais" autocomplete="country-name"><div class="ferr"></div></div>
+      <div class="full"><label class="f" for="c_nome">Nome completo <i>*</i></label><input type="text" id="c_nome" name="nome" autocomplete="name" placeholder="Nome e sobrenome"><div class="ferr"></div></div>
       <div><label class="f" for="c_email">E-mail <i>*</i></label><input type="email" id="c_email" name="email" autocomplete="email"><div class="ferr"></div></div>
       <div><label class="f" for="c_tel">Celular (WhatsApp) <i>*</i></label><input type="text" id="c_tel" name="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"><div class="ferr"></div></div>
     </div>
@@ -1139,24 +1135,19 @@ function caixasP(){
 const conv=()=>C&&C.publico==='convidado';
 const fimConv=iso=>{ if(!iso) return ''; const d=new Date(iso+'T12:00:00'); d.setMonth(d.getMonth()+3); return d.toISOString().slice(0,10); };
 const formC=$('#formC');
-formC.cpf.addEventListener('input',e=>{ e.target.value=masks.cpf(e.target.value); });
-formC.tel.addEventListener('input',e=>{ if(!estrC()) e.target.value=masks.tel(e.target.value); });
-/* Convidado de fora do Brasil: passaporte e país no lugar do CPF; celular sem a máscara brasileira. */
-const estrC=()=>formC.doctipo.value==='passaporte';
-function docC(){ const e=estrC(); $('#c_cpfW').classList.toggle('hide',e); $('#c_docW').classList.toggle('hide',!e); $('#c_paisW').classList.toggle('hide',!e);
-  formC.tel.placeholder=e?tc('+1 415 555 0123','+1 415 555 0123'):'(00) 00000-0000'; [formC.cpf,formC.doc,formC.pais].forEach(clearErr); }
-$$('#formC input[name=doctipo]').forEach(r=>r.addEventListener('change',docC));
+/* 124 (12/12/2026): o convidado não paga, então não dá CPF nem passaporte. Preenche nome, e-mail e WhatsApp.
+   Celular: com + na frente (de fora do Brasil) fica como a pessoa digitou; sem +, máscara brasileira. */
+const telFora=v=>/^\s*\+/.test(v);
+formC.tel.addEventListener('input',e=>{ if(!telFora(e.target.value)) e.target.value=masks.tel(e.target.value); });
+/* Termos aceitos antes da 124 guardam o documento no texto aceito: continuam mostrando, no texto em inglês e no registro. */
+const convDocAceito=()=>!!(C&&C.html&&/inscrito\(a\) no CPF|portador\(a\) do passaporte/.test(C.html));
 formC.addEventListener('input',e=>{ if(e.target.classList.contains('bad')) clearErr(e.target); });
 function validarC(){
   const f=formC, erros=[];
   const req=(k,msg)=>{ if(!String(f[k].value).trim()){ setErr(f[k],msg); erros.push(f[k]); return false; } clearErr(f[k]); return true; };
   req('nome',tc('Coloque o nome completo.','Please enter your full name.'));
-  if(estrC()){
-    if(req('doc',tc('Coloque o número do passaporte.','Please enter your passport number.')) && String(f.doc.value).replace(/[^a-z0-9]/gi,'').length<5){ setErr(f.doc,tc('Confira o número do passaporte.','Please check your passport number.')); erros.push(f.doc); }
-    req('pais',tc('Coloque o país do passaporte.','Please enter the country that issued your passport.'));
-  } else if(req('cpf',tc('Coloque o CPF.','Please enter your CPF.')) && !cpfOk(f.cpf.value)){ setErr(f.cpf,tc('Esse CPF não é válido. Confira os números.',"This CPF isn't valid. Please check the numbers.")); erros.push(f.cpf); }
   if(req('email',tc('Coloque o e-mail.','Please enter your email.')) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value)){ setErr(f.email,tc('Esse e-mail parece incompleto.','This email looks incomplete.')); erros.push(f.email); }
-  if(req('tel',tc('Coloque o celular.','Please enter your mobile number.')) && digits(f.tel.value).length<10){ setErr(f.tel,estrC()?tc('Coloque o número com o código do país.','Please enter the number with the country code.'):tc('Coloque o DDD e o número.','Please enter the area code and number.')); erros.push(f.tel); }
+  if(req('tel',tc('Coloque o celular.','Please enter your mobile number.')) && digits(f.tel.value).length<10){ setErr(f.tel,tc('Coloque o DDD e o número. De fora do Brasil, comece com + e o código do país.','Please enter the number with the country code, starting with +.')); erros.push(f.tel); }
   if(erros.length){ erros[0].scrollIntoView({behavior:'smooth',block:'center'}); erros[0].focus({preventScroll:true}); toast(erros.length===1?tc('Falta 1 campo.','1 field missing.'):tc(`Faltam ${erros.length} campos.`,`${erros.length} fields missing.`)); return false; }
   return true;
 }
@@ -1165,7 +1156,6 @@ function renderFormC(){
   formC.reset(); $$('#formC .bad').forEach(clearErr);
   const d=C.dados||{nome:C.nome||'',tel:C.telefone||''};
   for(const k in d){ const el=formC.elements[k]; if(el&&el.type!=='radio') el.value=d[k]; }
-  formC.doctipo.value=d.estrangeiro?'passaporte':'cpf'; docC();
   textosFormC();
   window.scrollTo(0,0);
 }
@@ -1173,7 +1163,6 @@ $('#verContratoC').onclick=async()=>{
   if(!validarC()) return;
   const b=$('#verContratoC'); b.disabled=true; b.textContent=tc('Salvando…','Saving…');
   try{ const d=Object.fromEntries(new FormData(formC)); Object.keys(d).forEach(k=>d[k]=String(d[k]).trim());
-    if(d.doctipo==='passaporte'){ d.estrangeiro='1'; delete d.cpf; } else { delete d.doc; delete d.pais; } delete d.doctipo;
     await rpc('preencher_contrato',{p_token:TOKEN,p_dados:d}); fn('avisar').catch(()=>{}); await carregar(); }
   catch(e){ toast(e.message); }
   b.disabled=false; b.textContent=tc('Ver os termos','See the terms');
@@ -1189,10 +1178,8 @@ function textosFormC(){
     'It takes about a minute. We use these details to put together your guest terms, and you review everything before accepting. Fields marked <span style="color:var(--gold)">*</span> are required.');
   const h=p.querySelectorAll('.card h2'); h[0].textContent=tc('Seus dados','Your details'); h[1].textContent=tc('O convite','The invitation');
   const L=(id,pt,en)=>{ const l=p.querySelector(`label[for=${id}]`); if(l) l.firstChild.textContent=tc(pt,en)+' '; };
-  L('c_nome','Nome completo','Full name'); L('c_cpf','CPF','CPF (Brazilian taxpayer ID)'); L('c_email','E-mail','Email'); L('c_tel','Celular (WhatsApp)','Mobile (WhatsApp)');
-  L('c_doc','Número do passaporte','Passport number'); L('c_pais','País do passaporte','Country of issue');
-  $('#c_docTl').firstChild.textContent=tc('Documento','ID document')+' '; $('#c_docT1').textContent=tc('CPF (Brasil)','CPF (Brazil)'); $('#c_docT2').textContent=tc('Passaporte (fora do Brasil)','Passport (outside Brazil)');
-  formC.nome.placeholder=tc('Como está no documento','As it appears on your ID'); formC.pais.placeholder=tc('Ex.: Estados Unidos','E.g. United States');
+  L('c_nome','Nome completo','Full name'); L('c_email','E-mail','Email'); L('c_tel','Celular (WhatsApp)','Mobile (WhatsApp)');
+  formC.nome.placeholder=tc('Nome e sobrenome','First and last name'); formC.tel.placeholder=tc('(00) 00000-0000','+1 415 555 0123');
   $('#totalC').innerHTML=tc(`Convite de <b>${esc(C.convidado_por_nome||'')}</b>, por 3 meses: de <b>${esc(dt(C.inicio))}</b> a <b>${esc(dt(fimConv(C.inicio)))}</b>.<br>O convite é gratuito.`,
     `Invitation from <b>${esc(C.convidado_por_nome||'')}</b>, for 3 months: from <b>${esc(dtEn(C.inicio))}</b> to <b>${esc(dtEn(fimConv(C.inicio)))}</b>.<br>The invitation is free.`);
   const b=$('#verContratoC'); if(!b.disabled) b.textContent=tc('Ver os termos','See the terms');
@@ -1220,7 +1207,7 @@ function montarC(d){
 <h3 class="t">Termos de Participação do Convidado do The Group</h3>
 <p class="num">Termos nº ${esc(d.id)}</p>
 
-<p><b>THE GROUP LTDA</b>, inscrita no CNPJ sob o nº 68.185.930/0001-09, com sede em Florianópolis/SC, e-mail contato@ogrupo.com.br, daqui em diante chamada <b>THE GROUP</b>, e ${v(d.nome)}, ${d.estrangeiro?`portador(a) do passaporte nº ${v(d.doc)}, emitido por ${v(d.pais)}`:`inscrito(a) no CPF sob o nº ${v(d.cpf)}`}, e-mail ${v(d.email)}, telefone ${v(d.tel)}, daqui em diante chamado(a) <b>CONVIDADO</b>, aceitam estes termos.</p>
+<p><b>THE GROUP LTDA</b>, inscrita no CNPJ sob o nº 68.185.930/0001-09, com sede em Florianópolis/SC, e-mail contato@ogrupo.com.br, daqui em diante chamada <b>THE GROUP</b>, e ${v(d.nome)}, ${convDocAceito()?(d.estrangeiro?`portador(a) do passaporte nº ${v(d.doc)}, emitido por ${v(d.pais)}, `:`inscrito(a) no CPF sob o nº ${v(d.cpf)}, `):''}e-mail ${v(d.email)}, telefone ${v(d.tel)}, daqui em diante chamado(a) <b>CONVIDADO</b>, aceitam estes termos.</p>
 
 <h3>1. O convite</h3>
 <p>1.1. O CONVIDADO foi convidado por ${v(d.convidado_por_nome)}, membro do The Group, e aprovado pela curadoria do THE GROUP para passar 3 (três) meses no grupo.</p>
@@ -1286,7 +1273,7 @@ function montarCen(d){
 <h3 class="t">The Group Guest Participation Terms</h3>
 <p class="num">Terms No. ${esc(d.id)}</p>
 
-<p><b>THE GROUP LTDA</b>, a Brazilian limited liability company enrolled in the CNPJ under No. 68.185.930/0001-09, headquartered in Florianópolis, Santa Catarina, Brazil, email contato@ogrupo.com.br, hereinafter <b>THE GROUP</b>, and ${v(d.nome)}, ${d.estrangeiro?`holder of passport No. ${v(d.doc)}, issued by ${v(d.pais)}`:`enrolled in the CPF (Brazilian taxpayer ID) under No. ${v(d.cpf)}`}, email ${v(d.email)}, phone ${v(d.tel)}, hereinafter the <b>GUEST</b>, accept these terms.</p>
+<p><b>THE GROUP LTDA</b>, a Brazilian limited liability company enrolled in the CNPJ under No. 68.185.930/0001-09, headquartered in Florianópolis, Santa Catarina, Brazil, email contato@ogrupo.com.br, hereinafter <b>THE GROUP</b>, and ${v(d.nome)}, ${convDocAceito()?(d.estrangeiro?`holder of passport No. ${v(d.doc)}, issued by ${v(d.pais)}, `:`enrolled in the CPF (Brazilian taxpayer ID) under No. ${v(d.cpf)}, `):''}email ${v(d.email)}, phone ${v(d.tel)}, hereinafter the <b>GUEST</b>, accept these terms.</p>
 
 <h3>1. The invitation</h3>
 <p>1.1. The GUEST was invited by ${v(d.convidado_por_nome)}, a member of The Group, and approved by THE GROUP's curation team to spend 3 (three) months in the group.</p>
@@ -1567,7 +1554,7 @@ function registroHtml(r,enReg=false){
   const quando=new Date(r.aceito_em);
   if(conv()&&enReg) return `
     <div><span>Terms</span>${esc(C.numero)}</div>
-    <div><span>Accepted by</span>${esc(D.nome)} · ${D.estrangeiro?`passport ${esc(D.doc)} (${esc(D.pais)})`:`CPF ${esc(D.cpf)}`}</div>
+    <div><span>Accepted by</span>${esc(D.nome)} · ${convDocAceito()?(D.estrangeiro?`passport ${esc(D.doc)} (${esc(D.pais)})`:`CPF ${esc(D.cpf)}`):esc(D.email)}</div>
     <div><span>Invited by</span>${esc(C.convidado_por_nome||'')} · from ${esc(dtEn(C.inicio))} to ${esc(dtEn(fimConv(C.inicio)))}</div>
     <div><span>Date and time</span>${quando.toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})} (Brasília time)</div>
     <div><span>Confirmation</span>${(r.aceite?.confirmacao||'código por e-mail')==='código por e-mail'?'code sent by email':esc(r.aceite.confirmacao)}</div>
@@ -1580,7 +1567,7 @@ function registroHtml(r,enReg=false){
     <div><span>Version accepted</span>Portuguese (the PDF has the accepted text)</div>`;
   if(conv()) return `
     <div><span>Termos</span>${esc(C.numero)}</div>
-    <div><span>Aceito por</span>${esc(D.nome)} · ${D.estrangeiro?`passaporte ${esc(D.doc)} (${esc(D.pais)})`:`CPF ${esc(D.cpf)}`}</div>
+    <div><span>Aceito por</span>${esc(D.nome)} · ${convDocAceito()?(D.estrangeiro?`passaporte ${esc(D.doc)} (${esc(D.pais)})`:`CPF ${esc(D.cpf)}`):esc(D.email)}</div>
     <div><span>Convidado por</span>${esc(C.convidado_por_nome||'')} · de ${esc(dt(C.inicio))} a ${esc(dt(fimConv(C.inicio)))}</div>
     <div><span>Data e hora</span>${quando.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})} (horário de Brasília)</div>
     <div><span>Confirmação</span>${esc(r.aceite?.confirmacao||'código por e-mail')}</div>
@@ -1732,7 +1719,7 @@ $('#langSw').addEventListener('click',e=>{
   else { try{ localStorage.setItem('tg_contrato_lang',LANG); }catch{} }
   mostraIdioma();
   if(!$('#preencherP').classList.contains('hide')){ textosFormP(); return; }
-  if(!$('#preencherC').classList.contains('hide')){ textosFormC(); docC(); return; }
+  if(!$('#preencherC').classList.contains('hide')){ textosFormC(); return; }
   if(!$('#preencher').classList.contains('hide')){ if(!ondeTocado&&!C.dados){ form.onde.value=enM()?'ext':'br'; $$('#form .bad').forEach(clearErr); ondeAplica(); syncEnd(); } textosForm(); $$('#form .ferr').forEach(e=>{ if(e.textContent&&e.dataset.pt) e.textContent=enM()&&ERR_M_EN[e.dataset.pt]?ERR_M_EN[e.dataset.pt]:e.dataset.pt; }); return; }
   if(!$('#membro').classList.contains('hide')){
     const top=$('#contrato').scrollTop; renderContrato(true); $('#contrato').scrollTop=top;
