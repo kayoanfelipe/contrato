@@ -202,7 +202,6 @@ input[readonly]{background:var(--warm)}
     <div class="grid">
       <div class="full"><label class="f" for="nome">Nome completo <i>*</i></label><input type="text" id="nome" name="nome" autocomplete="name" placeholder="Como está no documento"><div class="ferr"></div></div>
       <div class="mbr"><label class="f" for="cpf">CPF <i>*</i></label><input type="text" id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00"><div class="ferr"></div></div>
-      <div class="mex hide"><label class="f" for="doc">Passaporte <i>*</i></label><input type="text" id="doc" name="doc" placeholder="Número do passaporte" disabled><div class="ferr"></div></div>
       <div><label class="f" for="nasc">Data de nascimento <i>*</i></label><input type="date" id="nasc" name="nasc" autocomplete="bday"><div class="ferr"></div></div>
       <div><label class="f" for="nac">Nacionalidade <i>*</i></label><input type="text" id="nac" name="nac" value="brasileiro(a)"><div class="ferr"></div></div>
       <div><label class="f" for="prof">Profissão <i>*</i></label><input type="text" id="prof" name="prof" placeholder="Ex.: empresário(a)"><div class="ferr"></div></div>
@@ -212,7 +211,7 @@ input[readonly]{background:var(--warm)}
   <div class="card">
     <h2>Endereço</h2>
     <p class="sec mbr">Comece pelo CEP: rua, bairro e cidade aparecem sozinhos.</p>
-    <p class="sec mex hide" id="secEx">Como está no seu comprovante de endereço.</p>
+    <p class="sec mex hide" id="secEx">Não pedimos passaporte nem documento, só o endereço, que vai no contrato e na nota fiscal.</p>
     <div class="grid mex hide">
       <div><label class="f" for="pais">País <i>*</i></label><input type="text" id="pais" name="pais" autocomplete="country-name" placeholder="Ex.: Estados Unidos" disabled><div class="ferr"></div></div>
       <div><label class="f" for="cidadeex">Cidade <i>*</i></label><input type="text" id="cidadeex" name="cidadeex" autocomplete="address-level2" disabled><div class="ferr"></div></div>
@@ -248,14 +247,13 @@ input[readonly]{background:var(--warm)}
     </div>
     <div class="grid hide" id="pjFields" style="margin-top:16px">
       <div class="mbr"><label class="f" for="cnpj">CNPJ <i>*</i></label><input type="text" id="cnpj" name="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"><div class="status" id="cnpjSt"></div><div class="ferr"></div></div>
-      <div class="mex hide"><label class="f" for="m_reg">Número de registro da empresa <i>*</i></label><input type="text" id="m_reg" name="reg" placeholder="Ex.: EIN, Company Number" disabled><div class="ferr"></div></div>
+      <div class="mex hide"><label class="f" for="m_reg">Número de registro da empresa, só para a nota fiscal <i>*</i></label><input type="text" id="m_reg" name="reg" placeholder="Ex: EIN, Company Number" disabled><div class="ferr"></div></div>
       <div><label class="f" for="emailnf">E-mail para a nota fiscal <i>*</i></label><input type="email" id="emailnf" name="emailnf"><div class="ferr"></div></div>
       <div class="full"><label class="f" for="rs">Razão social <i>*</i></label><input type="text" id="rs" name="rs"><div class="ferr"></div></div>
       <div class="full mex hide"><label class="f" for="paispj">País da empresa <i>*</i></label><input type="text" id="paispj" name="paispj" placeholder="Ex.: Estados Unidos" disabled><div class="ferr"></div></div>
       <div class="full"><label class="f" for="endpj">Endereço da empresa <i>*</i></label><label class="same"><input type="checkbox" id="endpjIgual" name="endpj_igual" value="sim"> Mesmo endereço do membro</label><input type="text" id="endpj" name="endpj"><div class="ferr"></div></div>
       <div><label class="f" for="rep_nome">Quem assina pela empresa <i>*</i></label><input type="text" id="rep_nome" name="rep_nome" placeholder="Nome completo"><div class="ferr"></div></div>
       <div class="mbr"><label class="f" for="rep_cpf">CPF de quem assina <i>*</i></label><input type="text" id="rep_cpf" name="rep_cpf" inputmode="numeric" placeholder="000.000.000-00"><div class="ferr"></div></div>
-      <div class="mex hide"><label class="f" for="rep_doc">Passaporte ou documento de quem assina <i>*</i></label><input type="text" id="rep_doc" name="rep_doc" placeholder="Número do documento" disabled><div class="ferr"></div></div>
     </div>
   </div>
 
@@ -294,7 +292,6 @@ input[readonly]{background:var(--warm)}
     <div class="grid">
       <div class="full"><label class="f" for="p_rep_nome"><span data-t="lNome"></span> <i>*</i></label><input type="text" id="p_rep_nome" name="rep_nome" autocomplete="name"><div class="ferr"></div></div>
       <div class="pbr"><label class="f" for="p_rep_cpf">CPF <i>*</i></label><input type="text" id="p_rep_cpf" name="rep_cpf" inputmode="numeric" placeholder="000.000.000-00"><div class="ferr"></div></div>
-      <div class="pex"><label class="f" for="p_rep_doc"><span data-t="lDoc"></span> <i>*</i></label><input type="text" id="p_rep_doc" name="rep_doc" data-ph="phDoc"><div class="ferr"></div></div>
       <div><label class="f" for="p_rep_cargo"><span data-t="lCargo"></span> <i>*</i></label><input type="text" id="p_rep_cargo" name="rep_cargo" data-ph="phCargo"><div class="ferr"></div></div>
       <div><label class="f" for="p_rep_email"><span data-t="lEmail"></span> <i>*</i></label><input type="email" id="p_rep_email" name="rep_email" autocomplete="email"><div class="ferr"></div></div>
       <div><label class="f" for="p_rep_tel"><span data-t="lTel"></span> <i>*</i></label><input type="text" id="p_rep_tel" name="rep_tel" inputmode="tel" autocomplete="tel"><div class="ferr"></div></div>
@@ -465,7 +462,8 @@ const masks={
   tel:s=>{const d=digits(s).slice(0,11); return d.length>10? d.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3') : d.replace(/(\d{2})(\d{0,4})(\d{0,4})/,(m,a,b,c)=>a?`(${a}) ${b}${c?'-'+c:''}`:'');}
 };
 ['cpf','cnpj','cep','tel'].forEach(k=>form[k].addEventListener('input',e=>{ if(k==='tel'&&fora()) return; e.target.value=masks[k](e.target.value);}));
-/* Membro de fora do Brasil (05/12/2026): passaporte, país, cidade e endereço com código postal; empresa de fora com registro e país. */
+/* Membro de fora do Brasil (05/12/2026): país, cidade e endereço com código postal; empresa de fora com registro e país.
+   125 (12/12/2026): sem passaporte e sem documento de quem assina pela empresa de fora. */
 const fora=()=>form.onde.value==='ext';
 let ondeTocado=false;
 function ondeAplica(){
@@ -541,8 +539,7 @@ function validar(){
   const f=form, erros=[], X=fora();
   const req=(k,msg)=>{ if(!String(f[k].value).trim()){ setErr(f[k],msg); erros.push(f[k]); return false;} clearErr(f[k]); return true; };
   req('nome','Coloque o nome completo.');
-  if(X){ if(req('doc','Coloque o número do passaporte.') && f.doc.value.replace(/\s/g,'').length<5){ setErr(f.doc,'Confira o número do passaporte.'); erros.push(f.doc); } }
-  else if(req('cpf','Coloque o CPF.') && !cpfOk(f.cpf.value)){ setErr(f.cpf,'Esse CPF não é válido. Confira os números.'); erros.push(f.cpf); }
+  if(!X && req('cpf','Coloque o CPF.') && !cpfOk(f.cpf.value)){ setErr(f.cpf,'Esse CPF não é válido. Confira os números.'); erros.push(f.cpf); }
   req('nasc','Coloque a data de nascimento.');
   req('nac','Coloque a nacionalidade.');
   req('prof','Coloque a profissão.');
@@ -555,8 +552,7 @@ function validar(){
     if(X){ req('reg','Coloque o número de registro da empresa.'); }
     else if(req('cnpj','Coloque o CNPJ.') && !cnpjOk(f.cnpj.value)){ setErr(f.cnpj,'Esse CNPJ não é válido. Confira os números.'); erros.push(f.cnpj); }
     req('rs',X?'Coloque o nome legal da empresa.':'Coloque a razão social.'); if(X) req('paispj','Coloque o país da empresa.'); req('endpj','Coloque o endereço da empresa.'); req('rep_nome','Coloque o nome completo de quem assina.');
-    if(X) req('rep_doc','Coloque o passaporte ou documento de quem assina.');
-    else if(req('rep_cpf','Coloque o CPF de quem assina.') && !cpfOk(f.rep_cpf.value)){ setErr(f.rep_cpf,'Esse CPF não é válido. Confira os números.'); erros.push(f.rep_cpf); }
+    if(!X && req('rep_cpf','Coloque o CPF de quem assina.') && !cpfOk(f.rep_cpf.value)){ setErr(f.rep_cpf,'Esse CPF não é válido. Confira os números.'); erros.push(f.rep_cpf); }
     if(req('emailnf','Coloque o e-mail da nota fiscal.') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.emailnf.value)){ setErr(f.emailnf,'Esse e-mail parece incompleto.'); erros.push(f.emailnf); }
   }
   if(erros.length){ erros[0].scrollIntoView({behavior:'smooth',block:'center'}); erros[0].focus({preventScroll:true}); toast(erros.length===1?tc('Falta 1 campo.','1 field missing.'):tc(`Faltam ${erros.length} campos.`,`${erros.length} fields missing.`)); return false; }
@@ -575,7 +571,7 @@ function coletar(){
     ['estrangeiro','doc','pais','cidadeex','endex'].forEach(k=>delete d[k]);
   }
   if(d.pagador==='cpf'){ ['cnpj','rs','endpj','rep','rep_nome','rep_cpf','rep_doc','reg','paispj','emailnf','endpj_igual'].forEach(k=>delete d[k]); }
-  else if(X){ d.rep_nome=d.rep_nome.trim(); d.rep=`${d.rep_nome}, documento ${d.rep_doc}`; ['cnpj','rep_cpf'].forEach(k=>delete d[k]); }
+  else if(X){ d.rep_nome=d.rep_nome.trim(); d.rep=d.rep_nome; ['cnpj','rep_cpf','rep_doc'].forEach(k=>delete d[k]); }
   else { d.rep_nome=d.rep_nome.trim(); d.rep=`${d.rep_nome}, CPF ${d.rep_cpf}`; ['reg','paispj','rep_doc'].forEach(k=>delete d[k]); }
   return d;
 }
@@ -603,8 +599,8 @@ function montar(d){
 
 <h3>As partes</h3>
 <p><b>THE GROUP LTDA</b>, sociedade empresária limitada inscrita no CNPJ sob o nº 68.185.930/0001-09, com sede em Florianópolis/SC, e-mail contato@ogrupo.com.br, neste ato representada pelo seu administrador, Kayoan Felipe Guadagnini, daqui em diante chamada <b>THE GROUP</b>.</p>
-<p>${v(d.nome)}, ${v(d.nac)}, ${v(d.prof)}, ${d.estrangeiro?`portador(a) do passaporte nº ${v(d.doc)}`:`inscrito(a) no CPF sob o nº ${v(d.cpf)}`}, nascido(a) em ${v(d.nasc&&dt(d.nasc))}, residente em ${v(d.end)}, e-mail ${v(d.email)}, telefone ${v(d.tel)}, daqui em diante chamado(a) <b>MEMBRO</b>.</p>
-${pj&&d.estrangeiro&&d.pagador==='cnpj'?`<p>${v(d.rs)}, sociedade constituída e registrada no exterior (país: ${v(d.paispj)}), sob o nº ${v(d.reg)}, com sede em ${v(d.endpj)}, representada por ${v(d.rep_nome)}, portador(a) do documento de identificação nº ${v(d.rep_doc)}, daqui em diante chamada <b>RESPONSÁVEL FINANCEIRA</b>.</p>`:pj?`<p>${v(d.rs)}, inscrita no CNPJ sob o nº ${v(d.cnpj)}, com sede em ${v(d.endpj)}, representada por ${d.rep_nome?`${v(d.rep_nome)}, inscrito(a) no CPF sob o nº ${v(d.rep_cpf)}`:v(d.rep)}, daqui em diante chamada <b>RESPONSÁVEL FINANCEIRA</b>.</p>`:''}
+<p>${v(d.nome)}, ${v(d.nac)}, ${v(d.prof)}, ${d.estrangeiro?(d.doc?`portador(a) do passaporte nº ${v(d.doc)}, `:''):`inscrito(a) no CPF sob o nº ${v(d.cpf)}, `}nascido(a) em ${v(d.nasc&&dt(d.nasc))}, residente em ${v(d.end)}, e-mail ${v(d.email)}, telefone ${v(d.tel)}, daqui em diante chamado(a) <b>MEMBRO</b>.</p>
+${pj&&d.estrangeiro&&d.pagador==='cnpj'?`<p>${v(d.rs)}, sociedade constituída e registrada no exterior (país: ${v(d.paispj)}), sob o nº ${v(d.reg)}, com sede em ${v(d.endpj)}, representada por ${v(d.rep_nome)}${d.rep_doc?`, portador(a) do documento de identificação nº ${v(d.rep_doc)}`:''}, daqui em diante chamada <b>RESPONSÁVEL FINANCEIRA</b>.</p>`:pj?`<p>${v(d.rs)}, inscrita no CNPJ sob o nº ${v(d.cnpj)}, com sede em ${v(d.endpj)}, representada por ${d.rep_nome?`${v(d.rep_nome)}, inscrito(a) no CPF sob o nº ${v(d.rep_cpf)}`:v(d.rep)}, daqui em diante chamada <b>RESPONSÁVEL FINANCEIRA</b>.</p>`:''}
 <p>As partes celebram este contrato, que se rege pelas cláusulas abaixo.</p>
 
 <h3>1. O que é o The Group</h3>
@@ -745,7 +741,7 @@ const valorP=(n,m,l=(en()?'en':'pt'))=>{ const e=l==='en'?extEn(n,m):extMoeda(n,
 const TP={
   pt:{pBrand:'The Group · Dados da empresa',pLead:'Leva uns 2 minutos. Com esses dados a gente monta o contrato de patrocínio, e o representante da empresa revisa tudo antes de aceitar.',pObrig:'Os campos com * são obrigatórios.',
     pEmp:'Empresa',pEmpSecBr:'Comece pelo CNPJ: razão social e endereço aparecem sozinhos.',pEmpSecEx:'Dados da empresa como estão no registro dela no país de origem.',
-    lMarca:'Nome da marca',phMarca:'Como aparece nas peças',lRsBr:'Razão social',lRsEx:'Nome legal da empresa',lPais:'País',phPais:'Ex.: Estados Unidos',lReg:'Número de registro da empresa',phReg:'Ex.: EIN, Company Number',
+    lMarca:'Nome da marca',phMarca:'Como aparece nas peças',lRsBr:'Razão social',lRsEx:'Nome legal da empresa',lPais:'País',phPais:'Ex.: Estados Unidos',lReg:'Número de registro da empresa, só para a nota fiscal',phReg:'Ex: EIN, Company Number',
     lEndBr:'Endereço da sede, com CEP',lEndEx:'Endereço da sede, com código postal',lEmailNfBr:'E-mail para a nota fiscal',lEmailNfEx:'E-mail para a nota fiscal (invoice)',
     pRep:'Representante legal',pRepSec:'É quem aceita o contrato em nome da empresa e recebe o código de confirmação.',lNome:'Nome completo',lDoc:'Passaporte ou documento de identidade',phDoc:'Número do documento',lCargo:'Cargo',phCargo:'Sócio, diretor, administrador',lEmail:'E-mail',lTelBr:'Celular (WhatsApp)',lTelEx:'Celular (WhatsApp), com código do país',
     pCota:'Cota e pagamento',pVer:'Ver o contrato',saudP:n=>`${n}, faltam só os dados da empresa.`,
@@ -761,7 +757,7 @@ const TP={
     feito:'Baixe o PDF do seu contrato aqui. Este mesmo link continua abrindo a versão aceita sempre que você precisar. O Kayoan fala com o representante da empresa pelo WhatsApp para alinhar o pagamento.',baixar:'Baixar PDF',gerandoPdf:'Gerando o PDF…'},
   en:{pBrand:'The Group · Company details',pLead:'It takes about 2 minutes. We use these details to put together the sponsorship contract, and the company representative reviews everything before accepting.',pObrig:'Fields marked * are required.',
     pEmp:'Company',pEmpSecBr:'Start with the CNPJ: the legal name and address fill in automatically.',pEmpSecEx:'Company details as they appear in its registration in its home country.',
-    lMarca:'Brand name',phMarca:'As it should appear on materials',lRsBr:'Legal name (razão social)',lRsEx:'Company legal name',lPais:'Country',phPais:'E.g. United States',lReg:'Company registration number',phReg:'E.g. EIN, Company Number',
+    lMarca:'Brand name',phMarca:'As it should appear on materials',lRsBr:'Legal name (razão social)',lRsEx:'Company legal name',lPais:'Country',phPais:'E.g. United States',lReg:'Company registration number, only for the invoice',phReg:'E.g. EIN, Company Number',
     lEndBr:'Headquarters address, with CEP',lEndEx:'Headquarters address, with postal code',lEmailNfBr:'E-mail for the invoice',lEmailNfEx:'E-mail for the invoice',
     pRep:'Legal representative',pRepSec:'The person who accepts the contract on behalf of the company and receives the confirmation code.',lNome:'Full name',lDoc:'Passport or ID number',phDoc:'Document number',lCargo:'Title',phCargo:'Partner, director, officer',lEmail:'E-mail',lTelBr:'Mobile (WhatsApp)',lTelEx:'Mobile (WhatsApp), with country code',
     pCota:'Package and payment',pVer:'See the contract',saudP:n=>`${n}, we just need your company details.`,
@@ -821,7 +817,7 @@ function validarP(){
   req('endpj','eEnd');
   if(req('emailnf','eEmailNf') && !emailOk(f.emailnf.value)) bad('emailnf','eEmailInv');
   req('rep_nome','eNome');
-  if(X) req('rep_doc','eDoc'); else if(req('rep_cpf','eCpf') && !cpfOk(f.rep_cpf.value)) bad('rep_cpf','eCpfInv');
+  if(!X && req('rep_cpf','eCpf') && !cpfOk(f.rep_cpf.value)) bad('rep_cpf','eCpfInv');
   req('rep_cargo','eCargo');
   if(req('rep_email','eEmail') && !emailOk(f.rep_email.value)) bad('rep_email','eEmailInv');
   if(req('rep_tel','eTel') && digits(f.rep_tel.value).length<(X?8:10)) bad('rep_tel',X?'eTelInvEx':'eTelInv');
@@ -879,7 +875,7 @@ function montarP(d){
 
 <h3>As partes</h3>
 <p><b>THE GROUP LTDA</b>, sociedade empresária limitada inscrita no CNPJ sob o nº 68.185.930/0001-09, com sede em Florianópolis/SC, e-mail contato@ogrupo.com.br, neste ato representada pelo seu administrador, Kayoan Felipe Guadagnini, daqui em diante chamada <b>THE GROUP</b>.</p>
-${X?`<p>${v(d.rs)}, marca ${M}, sociedade constituída e registrada no exterior (país: ${v(d.pais)}), sob o nº ${v(d.reg)}, com sede em ${v(d.endpj)}, neste ato representada por ${v(d.rep_nome)}, ${v(d.rep_cargo)}, portador(a) do documento de identificação nº ${v(d.rep_doc)}, e-mail ${v(d.rep_email)}, telefone ${v(d.rep_tel)}, daqui em diante chamada <b>PATROCINADORA</b>.</p>`:`<p>${v(d.rs)}, marca ${M}, inscrita no CNPJ sob o nº ${v(d.cnpj)}, com sede em ${v(d.endpj)}, neste ato representada por ${v(d.rep_nome)}, ${v(d.rep_cargo)}, inscrito(a) no CPF sob o nº ${v(d.rep_cpf)}, e-mail ${v(d.rep_email)}, telefone ${v(d.rep_tel)}, daqui em diante chamada <b>PATROCINADORA</b>.</p>`}
+${X?`<p>${v(d.rs)}, marca ${M}, sociedade constituída e registrada no exterior (país: ${v(d.pais)}), sob o nº ${v(d.reg)}, com sede em ${v(d.endpj)}, neste ato representada por ${v(d.rep_nome)}, ${v(d.rep_cargo)}, ${d.rep_doc?`portador(a) do documento de identificação nº ${v(d.rep_doc)}, `:''}e-mail ${v(d.rep_email)}, telefone ${v(d.rep_tel)}, daqui em diante chamada <b>PATROCINADORA</b>.</p>`:`<p>${v(d.rs)}, marca ${M}, inscrita no CNPJ sob o nº ${v(d.cnpj)}, com sede em ${v(d.endpj)}, neste ato representada por ${v(d.rep_nome)}, ${v(d.rep_cargo)}, inscrito(a) no CPF sob o nº ${v(d.rep_cpf)}, e-mail ${v(d.rep_email)}, telefone ${v(d.rep_tel)}, daqui em diante chamada <b>PATROCINADORA</b>.</p>`}
 <p>As partes celebram este contrato, que se rege pelas cláusulas abaixo.</p>
 
 <h3>1. O que é o The Group</h3>
@@ -997,7 +993,7 @@ function montarPen(d){
     `<b>Website:</b> small logo at ogrupo.com.br/parcerias, with a link to the SPONSOR's website`,
     `<b>Instagram:</b> mention in a story of the event where the brand's product was present`]);
   const partes=X
-    ?`<p>${v(d.rs)}, brand ${M}, a company incorporated and registered abroad (country: ${v(d.pais)}), under no. ${v(d.reg)}, headquartered at ${v(d.endpj)}, represented herein by ${v(d.rep_nome)}, ${v(d.rep_cargo)}, holder of identification document no. ${v(d.rep_doc)}, e-mail ${v(d.rep_email)}, phone ${v(d.rep_tel)}, hereinafter the <b>SPONSOR</b>.</p>`
+    ?`<p>${v(d.rs)}, brand ${M}, a company incorporated and registered abroad (country: ${v(d.pais)}), under no. ${v(d.reg)}, headquartered at ${v(d.endpj)}, represented herein by ${v(d.rep_nome)}, ${v(d.rep_cargo)}, ${d.rep_doc?`holder of identification document no. ${v(d.rep_doc)}, `:''}e-mail ${v(d.rep_email)}, phone ${v(d.rep_tel)}, hereinafter the <b>SPONSOR</b>.</p>`
     :`<p>${v(d.rs)}, brand ${M}, enrolled in the CNPJ under no. ${v(d.cnpj)}, headquartered at ${v(d.endpj)}, represented herein by ${v(d.rep_nome)}, ${v(d.rep_cargo)}, enrolled in the CPF under no. ${v(d.rep_cpf)}, e-mail ${v(d.rep_email)}, phone ${v(d.rep_tel)}, hereinafter the <b>SPONSOR</b>.</p>`;
   const moedaNome=moeda==='USD'?'US dollars':'Brazilian reais';
   return {anual:+d.anual, cota, html:`
@@ -1379,13 +1375,13 @@ function textosForm(){
   p.querySelectorAll('.seg:not(#ondeSeg) label').forEach(l=>{ const v_=l.querySelector('input').value; l.lastChild.textContent=' '+(v_==='cpf'?(X?tc('Eu mesmo(a)','Myself'):tc('Eu, no meu CPF','Me, under my CPF')):(X?tc('Minha empresa','My company'):tc('Minha empresa (CNPJ)','My company (CNPJ)'))); });
   $('#ondeT').textContent=tc('Onde você mora','Where you live');
   $$('#ondeSeg label').forEach(l=>{ const v_=l.querySelector('input').value; l.lastChild.textContent=' '+(v_==='br'?tc('No Brasil','In Brazil'):tc('Fora do Brasil','Outside Brazil')); });
-  $('#secEx').textContent=tc('Como está no seu comprovante de endereço.','As it appears on your proof of address.');
-  L('doc','Passaporte','Passport'); L('pais','País','Country'); L('cidadeex','Cidade','City'); L('endex','Endereço, com código postal','Address, with postal code');
-  L('m_reg','Número de registro da empresa','Company registration number'); L('paispj','País da empresa','Company country'); L('rep_doc','Passaporte ou documento de quem assina','Passport or ID of the signer');
+  $('#secEx').textContent=tc('Não pedimos passaporte nem documento, só o endereço, que vai no contrato e na nota fiscal.',"We don't ask for a passport or any ID, just your address, which goes on the contract and the invoice.");
+  L('pais','País','Country'); L('cidadeex','Cidade','City'); L('endex','Endereço, com código postal','Address, with postal code');
+  L('m_reg','Número de registro da empresa, só para a nota fiscal','Company registration number, only for the invoice'); L('paispj','País da empresa','Company country');
   if(X){ L('rs','Nome legal da empresa','Company legal name'); L('endpj','Endereço da sede, com código postal','Headquarters address, with postal code'); L('emailnf','E-mail para a nota fiscal (invoice)','Email for the invoice'); L('tel','Celular (WhatsApp), com código do país','Mobile (WhatsApp), with country code'); }
-  form.doc.placeholder=tc('Número do passaporte','Passport number'); form.pais.placeholder=form.paispj.placeholder=tc('Ex.: Estados Unidos','E.g. United States');
-  form.endex.placeholder=tc('Rua, número, complemento, código postal','Street, number, unit, postal code'); form.reg.placeholder=tc('Ex.: EIN, Company Number','E.g. EIN, Company Number');
-  form.rep_doc.placeholder=tc('Número do documento','Document number'); form.nac.placeholder=X?tc('Ex.: americano(a)','E.g. American'):'';
+  form.pais.placeholder=form.paispj.placeholder=tc('Ex: Estados Unidos','E.g. United States');
+  form.endex.placeholder=tc('Rua, número, complemento, código postal','Street, number, unit, postal code'); form.reg.placeholder=tc('Ex: EIN, Company Number','E.g. EIN, Company Number');
+  form.nac.placeholder=X?tc('Ex: americano(a)','E.g. American'):'';
   form.tel.placeholder=X?'+1 415 555 0123':'(00) 00000-0000';
   const sm=p.querySelector('label.same'); if(sm) sm.lastChild.textContent=' '+tc('Mesmo endereço do membro','Same address as the member');
   const b=$('#verContrato'); if(!b.disabled) b.textContent=tc('Ver meu contrato','See my contract');
@@ -1435,8 +1431,8 @@ function montarMen(d){
 
 <h3>The parties</h3>
 <p><b>THE GROUP LTDA</b>, a Brazilian limited liability company registered with the CNPJ under No. 68.185.930/0001-09, headquartered in Florianópolis, Santa Catarina, Brazil, email contato@ogrupo.com.br, represented herein by its managing officer, Kayoan Felipe Guadagnini, hereinafter <b>THE GROUP</b>.</p>
-<p>${v(d.nome)}, ${v(d.nac)}, ${v(d.prof)}, ${d.estrangeiro?`holder of passport No. ${v(d.doc)}`:`holder of CPF No. ${v(d.cpf)}`}, born on ${v(d.nasc&&dtEn(d.nasc))}, residing at ${v(d.end)}, email ${v(d.email)}, phone ${v(d.tel)}, hereinafter the <b>MEMBER</b>.</p>
-${pj&&d.estrangeiro&&d.pagador==='cnpj'?`<p>${v(d.rs)}, a company incorporated and registered abroad (country: ${v(d.paispj)}), under No. ${v(d.reg)}, headquartered at ${v(d.endpj)}, represented by ${v(d.rep_nome)}, holder of identification document No. ${v(d.rep_doc)}, hereinafter the <b>PAYING PARTY</b>.</p>`:pj?`<p>${v(d.rs)}, registered with the CNPJ under No. ${v(d.cnpj)}, headquartered at ${v(d.endpj)}, represented by ${d.rep_nome?`${v(d.rep_nome)}, holder of CPF No. ${v(d.rep_cpf)}`:v(d.rep)}, hereinafter the <b>PAYING PARTY</b>.</p>`:''}
+<p>${v(d.nome)}, ${v(d.nac)}, ${v(d.prof)}, ${d.estrangeiro?(d.doc?`holder of passport No. ${v(d.doc)}, `:''):`holder of CPF No. ${v(d.cpf)}, `}born on ${v(d.nasc&&dtEn(d.nasc))}, residing at ${v(d.end)}, email ${v(d.email)}, phone ${v(d.tel)}, hereinafter the <b>MEMBER</b>.</p>
+${pj&&d.estrangeiro&&d.pagador==='cnpj'?`<p>${v(d.rs)}, a company incorporated and registered abroad (country: ${v(d.paispj)}), under No. ${v(d.reg)}, headquartered at ${v(d.endpj)}, represented by ${v(d.rep_nome)}${d.rep_doc?`, holder of identification document No. ${v(d.rep_doc)}`:''}, hereinafter the <b>PAYING PARTY</b>.</p>`:pj?`<p>${v(d.rs)}, registered with the CNPJ under No. ${v(d.cnpj)}, headquartered at ${v(d.endpj)}, represented by ${d.rep_nome?`${v(d.rep_nome)}, holder of CPF No. ${v(d.rep_cpf)}`:v(d.rep)}, hereinafter the <b>PAYING PARTY</b>.</p>`:''}
 <p>The parties enter into this contract, governed by the clauses below.</p>
 
 <h3>1. What The Group is</h3>
@@ -1579,7 +1575,7 @@ function registroHtml(r,enReg=false){
     <div><span>Impressão digital do texto (SHA-256)</span>${esc(r.sha256)}</div>`;
   if(patro()&&enReg) return `
     <div><span>Contract</span>${esc(C.numero)}</div>
-    <div><span>Accepted by</span>${esc(D.rep_nome)}, ${esc(D.rep_cargo)} · ${ext()?`document ${esc(D.rep_doc)}`:`CPF ${esc(D.rep_cpf)}`}, on behalf of ${esc(D.rs)} · ${ext()?`registration ${esc(D.reg)} (${esc(D.pais)})`:`CNPJ ${esc(D.cnpj)}`}</div>
+    <div><span>Accepted by</span>${esc(D.rep_nome)}, ${esc(D.rep_cargo)} · ${ext()?(D.rep_doc?`document ${esc(D.rep_doc)}`:esc(D.rep_email)):`CPF ${esc(D.rep_cpf)}`}, on behalf of ${esc(D.rs)} · ${ext()?`registration ${esc(D.reg)} (${esc(D.pais)})`:`CNPJ ${esc(D.cnpj)}`}</div>
     <div><span>Date and time</span>${quando.toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})} (Brasília time)</div>
     <div><span>Confirmation</span>${esc(r.aceite?.confirmacao||'código por e-mail')}</div>
     <div><span>IP</span>${esc(r.aceite?.ip||'')}</div>
@@ -1589,7 +1585,7 @@ function registroHtml(r,enReg=false){
     <div><span>Version accepted</span>Portuguese (the PDF has the accepted text)</div>`;
   if(patro()) return `
     <div><span>Contrato</span>${esc(C.numero)}</div>
-    <div><span>Aceito por</span>${esc(D.rep_nome)}, ${esc(D.rep_cargo)} · ${ext()?`documento ${esc(D.rep_doc)}`:`CPF ${esc(D.rep_cpf)}`}, em nome de ${esc(D.rs)} · ${ext()?`registro ${esc(D.reg)} (${esc(D.pais)})`:`CNPJ ${esc(D.cnpj)}`}</div>
+    <div><span>Aceito por</span>${esc(D.rep_nome)}, ${esc(D.rep_cargo)} · ${ext()?(D.rep_doc?`documento ${esc(D.rep_doc)}`:esc(D.rep_email)):`CPF ${esc(D.rep_cpf)}`}, em nome de ${esc(D.rs)} · ${ext()?`registro ${esc(D.reg)} (${esc(D.pais)})`:`CNPJ ${esc(D.cnpj)}`}</div>
     <div><span>Data e hora</span>${quando.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})} (horário de Brasília)</div>
     <div><span>Confirmação</span>${esc(r.aceite?.confirmacao||'código por e-mail')}</div>
     <div><span>IP</span>${esc(r.aceite?.ip||'')}</div>
@@ -1598,7 +1594,7 @@ function registroHtml(r,enReg=false){
     <div><span>Impressão digital do texto (SHA-256)</span>${esc(r.sha256)}</div>`;
   if(enReg) return `
     <div><span>Contract</span>${esc(C.numero)}</div>
-    <div><span>Accepted by</span>${esc(D.nome)} · ${D.estrangeiro?`passport ${esc(D.doc)}`:`CPF ${esc(D.cpf)}`}</div>
+    <div><span>Accepted by</span>${esc(D.nome)} · ${D.estrangeiro?(D.doc?`passport ${esc(D.doc)}`:esc(D.email)):`CPF ${esc(D.cpf)}`}</div>
     <div><span>Date and time</span>${quando.toLocaleString('en-US',{timeZone:'America/Sao_Paulo'})} (Brasília time)</div>
     <div><span>Confirmation</span>${(r.aceite?.confirmacao||'código por e-mail')==='código por e-mail'?'code sent by email':esc(r.aceite.confirmacao)}</div>
     <div><span>IP</span>${esc(r.aceite?.ip||'')}</div>
@@ -1609,7 +1605,7 @@ function registroHtml(r,enReg=false){
     <div><span>Version accepted</span>Portuguese (the PDF has the accepted text)</div>`;
   return `
     <div><span>Contrato</span>${esc(C.numero)}</div>
-    <div><span>Aceito por</span>${esc(D.nome)} · ${D.estrangeiro?`passaporte ${esc(D.doc)}`:`CPF ${esc(D.cpf)}`}</div>
+    <div><span>Aceito por</span>${esc(D.nome)} · ${D.estrangeiro?(D.doc?`passaporte ${esc(D.doc)}`:esc(D.email)):`CPF ${esc(D.cpf)}`}</div>
     <div><span>Data e hora</span>${quando.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})} (horário de Brasília)</div>
     <div><span>Confirmação</span>${esc(r.aceite?.confirmacao||'código por e-mail')}</div>
     <div><span>IP</span>${esc(r.aceite?.ip||'')}</div>
