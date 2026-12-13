@@ -189,7 +189,7 @@ input[readonly]{background:var(--warm)}
   <h1 id="saudP"></h1>
   <p class="lead">Leva uns 2 minutos. Com esses dados a gente monta o seu contrato, e você revisa tudo antes de aceitar. Os campos com <span style="color:var(--gold)">*</span> são obrigatórios.</p>
   <form id="form" autocomplete="on" novalidate>
-  <div class="card">
+  <div class="card hide" id="ondeCard">
     <h2 id="ondeT">Onde você mora</h2>
     <div class="seg" id="ondeSeg">
       <label><input type="radio" name="onde" value="br" checked> No Brasil</label>
@@ -213,9 +213,12 @@ input[readonly]{background:var(--warm)}
     <p class="sec mbr">Comece pelo CEP: rua, bairro e cidade aparecem sozinhos.</p>
     <p class="sec mex hide" id="secEx">Não pedimos passaporte nem documento, só o endereço, que vai no contrato e na nota fiscal.</p>
     <div class="grid mex hide">
-      <div><label class="f" for="pais">País <i>*</i></label><input type="text" id="pais" name="pais" autocomplete="country-name" placeholder="Ex.: Estados Unidos" disabled><div class="ferr"></div></div>
-      <div><label class="f" for="cidadeex">Cidade <i>*</i></label><input type="text" id="cidadeex" name="cidadeex" autocomplete="address-level2" disabled><div class="ferr"></div></div>
-      <div class="full"><label class="f" for="endex">Endereço, com código postal <i>*</i></label><input type="text" id="endex" name="endex" autocomplete="street-address" placeholder="Rua, número, complemento, código postal" disabled><div class="ferr"></div></div>
+      <div class="full"><label class="f" for="us_rua">Endereço (rua e número) <i>*</i></label><input type="text" id="us_rua" name="us_rua" autocomplete="address-line1" placeholder="1200 Brickell Ave" disabled><div class="ferr"></div></div>
+      <div><label class="f" for="us_apto">Apartamento, sala</label><input type="text" id="us_apto" name="us_apto" autocomplete="address-line2" disabled></div>
+      <div><label class="f" for="cidadeex">Cidade <i>*</i></label><input type="text" id="cidadeex" name="cidadeex" autocomplete="address-level2" placeholder="Miami" disabled><div class="ferr"></div></div>
+      <div><label class="f" for="us_estado">Estado <i>*</i></label><input type="text" id="us_estado" name="us_estado" maxlength="2" autocomplete="address-level1" placeholder="FL" style="text-transform:uppercase" disabled><div class="ferr"></div></div>
+      <div><label class="f" for="us_zip">ZIP code <i>*</i></label><input type="text" id="us_zip" name="us_zip" inputmode="numeric" autocomplete="postal-code" placeholder="33131" disabled><div class="ferr"></div></div>
+      <input type="hidden" id="pais" name="pais" value="Estados Unidos" disabled><input type="hidden" id="endex" name="endex" disabled>
     </div>
     <div class="grid mbr">
       <div><label class="f" for="cep">CEP <i>*</i></label><input type="text" id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"><div class="status" id="cepSt"></div><div class="ferr"></div></div>
@@ -459,9 +462,11 @@ const masks={
   cpf:s=>digits(s).slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'),
   cnpj:s=>digits(s).slice(0,14).replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2'),
   cep:s=>digits(s).slice(0,8).replace(/(\d{5})(\d)/,'$1-$2'),
+  telUS:s=>{ let d=digits(s); if(d[0]==='1') d=d.slice(1); d=d.slice(0,10); return !d?'':'+1 '+(d.length>6?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:d.length>3?`(${d.slice(0,3)}) ${d.slice(3)}`:`(${d}`); },
   tel:s=>{const d=digits(s).slice(0,11); return d.length>10? d.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3') : d.replace(/(\d{2})(\d{0,4})(\d{0,4})/,(m,a,b,c)=>a?`(${a}) ${b}${c?'-'+c:''}`:'');}
 };
-['cpf','cnpj','cep','tel'].forEach(k=>form[k].addEventListener('input',e=>{ if(k==='tel'&&fora()) return; e.target.value=masks[k](e.target.value);}));
+const telEhUS=v=>!/^\s*\+/.test(v)||/^\s*\+\s*1\b|^\s*\+1/.test(v);
+['cpf','cnpj','cep','tel'].forEach(k=>form[k].addEventListener('input',e=>{ if(k==='tel'&&fora()){ if(telEhUS(e.target.value)&&!(e.inputType||'').startsWith('delete')) e.target.value=masks.telUS(e.target.value); return; } e.target.value=masks[k](e.target.value);}));
 /* Membro de fora do Brasil (05/12/2026): país, cidade e endereço com código postal; empresa de fora com registro e país.
    125 (12/12/2026): sem passaporte e sem documento de quem assina pela empresa de fora. */
 const fora=()=>form.onde.value==='ext';
@@ -473,6 +478,7 @@ function ondeAplica(){
   if(X&&form.nac.value==='brasileiro(a)') form.nac.value='';
   if(!X&&!form.nac.value.trim()) form.nac.value='brasileiro(a)';
   if(X&&/^\(\d/.test(form.tel.value)) form.tel.value='+55 '+form.tel.value;
+  else if(X&&form.tel.value&&telEhUS(form.tel.value)) form.tel.value=masks.telUS(form.tel.value);
 }
 form.rep_cpf.addEventListener('input',e=>{e.target.value=masks.cpf(e.target.value);});
 const dataBr=iso=>{const [y,m,d]=String(iso||'').split('-'); return d?`${d}/${m}/${y}`:'';};
@@ -480,10 +486,13 @@ const dataBr=iso=>{const [y,m,d]=String(iso||'').split('-'); return d?`${d}/${m}
 const MEIOS={pix:'Pix ou transferência bancária',link:'link de pagamento no cartão de crédito',cripto:'criptomoeda',payoneer:'Payoneer',lootrush:'LootRush',parcelado3:'pagamento em 3 (três) parcelas mensais, por um dos meios da cláusula 5.2',parcelado:'pagamento parcelado, em parcelas mensais, por um dos meios da cláusula 5.2'};
 const meioTxt=m=>MEIOS[m]||'';
 /* Endereço da empresa igual ao do membro */
-const endMembro=()=>{ const f=form, uf=(f.uf.value||'').toUpperCase(); if(fora()) return f.endex.value&&f.cidadeex.value&&f.pais.value?`${f.endex.value}, ${f.cidadeex.value}, ${f.pais.value}`:''; return f.rua.value&&f.numero.value?`${f.rua.value}, ${f.numero.value}${f.compl.value?', '+f.compl.value:''}, ${f.bairro.value}, ${f.cidade.value}/${uf}, CEP ${f.cep.value}`:''; };
+const endUS=(rua,apto,cidade,est,zip,pais='Estados Unidos')=>`${[rua,apto].filter(x=>String(x||'').trim()).join(', ')}, ${cidade}, ${String(est||'').toUpperCase()} ${zip}, ${pais}`;
+const endMembro=()=>{ const f=form, uf=(f.uf.value||'').toUpperCase(); if(fora()) return f.us_rua.value&&f.cidadeex.value&&f.us_estado.value&&f.us_zip.value?endUS(f.us_rua.value,f.us_apto.value,f.cidadeex.value,f.us_estado.value,f.us_zip.value,tc('Estados Unidos','United States')):''; return f.rua.value&&f.numero.value?`${f.rua.value}, ${f.numero.value}${f.compl.value?', '+f.compl.value:''}, ${f.bairro.value}, ${f.cidade.value}/${uf}, CEP ${f.cep.value}`:''; };
 function syncEnd(){ const on=form.endpj_igual.checked; form.endpj.readOnly=on; if(on){ form.endpj.value=endMembro(); clearErr(form.endpj); } }
 form.endpj_igual.addEventListener('change',syncEnd);
-['cep','rua','numero','compl','bairro','cidade','uf','endex','cidadeex','pais'].forEach(k=>form[k].addEventListener('input',()=>{ if(form.endpj_igual.checked) form.endpj.value=endMembro(); }));
+['cep','rua','numero','compl','bairro','cidade','uf','us_rua','us_apto','cidadeex','us_estado','us_zip'].forEach(k=>form[k].addEventListener('input',()=>{ if(form.endpj_igual.checked) form.endpj.value=endMembro(); }));
+form.us_estado.addEventListener('input',e=>{ e.target.value=e.target.value.replace(/[^a-z]/gi,'').slice(0,2).toUpperCase(); });
+form.us_zip.addEventListener('input',e=>{ const d=digits(e.target.value).slice(0,9); e.target.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d; });
 function cpfOk(c){c=digits(c); if(c.length!==11||/^(\d)\1+$/.test(c)) return false;
   for(let t=9;t<11;t++){let s=0;for(let i=0;i<t;i++) s+=+c[i]*(t+1-i); if(((s*10)%11)%10!==+c[t]) return false;} return true;}
 function cnpjOk(c){c=digits(c); if(c.length!==14||/^(\d)\1+$/.test(c)) return false;
@@ -531,7 +540,8 @@ const ERR_M_EN={'Coloque o nome completo.':'Enter your full name.','Coloque o CP
   'Coloque o CNPJ.':'Enter the CNPJ.','Esse CNPJ não é válido. Confira os números.':'This CNPJ is not valid. Check the numbers.','Coloque a razão social.':'Enter the legal name (razão social).','Coloque o endereço da empresa.':'Enter the company address.',
   'Coloque o nome completo de quem assina.':'Enter the full name of the signer.','Coloque o CPF de quem assina.':'Enter the CPF of the signer.','Coloque o e-mail da nota fiscal.':'Enter the invoice email.',
   'Coloque o número do passaporte.':'Enter your passport number.','Confira o número do passaporte.':'Check your passport number.','Coloque o país onde você mora.':'Enter the country where you live.','Coloque o endereço, com o código postal.':'Enter your address, with the postal code.',
-  'Coloque o número com o código do país.':'Enter the number with the country code.','Coloque o nome legal da empresa.':'Enter the company legal name.','Coloque o número de registro da empresa.':'Enter the company registration number.',
+  'Coloque o número com o código do país.':'Enter the number with the country code.','Coloque o endereço.':'Enter your street address.','Coloque o estado.':'Enter the state.','O estado tem 2 letras.':'Use the 2-letter state code, like FL.',
+  'Coloque o ZIP code.':'Enter the ZIP code.','O ZIP code tem 5 números.':'The ZIP code has 5 digits.','Coloque o número com o código de área.':'Enter the number with the area code.','Coloque o nome legal da empresa.':'Enter the company legal name.','Coloque o número de registro da empresa.':'Enter the company registration number.',
   'Coloque o país da empresa.':'Enter the company country.','Coloque o passaporte ou documento de quem assina.':'Enter the passport or ID number of the signer.'};
 function clearErr(el){ el.classList.remove('bad'); const e=el.parentElement.querySelector('.ferr'); if(e) e.textContent=''; }
 form.addEventListener('input',e=>{ if(e.target.classList.contains('bad')) clearErr(e.target); });
@@ -543,11 +553,14 @@ function validar(){
   req('nasc','Coloque a data de nascimento.');
   req('nac','Coloque a nacionalidade.');
   req('prof','Coloque a profissão.');
-  if(X){ req('pais','Coloque o país onde você mora.'); req('cidadeex','Coloque a cidade.'); req('endex','Coloque o endereço, com o código postal.'); } else {
+  if(X){ req('us_rua','Coloque o endereço.'); req('cidadeex','Coloque a cidade.');
+    if(req('us_estado','Coloque o estado.') && !/^[A-Z]{2}$/.test(f.us_estado.value)){ setErr(f.us_estado,'O estado tem 2 letras.'); erros.push(f.us_estado); }
+    if(req('us_zip','Coloque o ZIP code.') && !/^\d{5}(-\d{4})?$/.test(f.us_zip.value)){ setErr(f.us_zip,'O ZIP code tem 5 números.'); erros.push(f.us_zip); } } else {
   if(req('cep','Coloque o CEP.') && digits(f.cep.value).length!==8){ setErr(f.cep,'O CEP tem 8 números.'); erros.push(f.cep); }
   req('rua','Coloque a rua.'); req('numero','Coloque o número (ou s/n).'); req('bairro','Coloque o bairro.'); req('cidade','Coloque a cidade.'); req('uf','Coloque a UF.'); }
   if(req('email','Coloque o e-mail.') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value)){ setErr(f.email,'Esse e-mail parece incompleto.'); erros.push(f.email); }
-  if(req('tel','Coloque o celular.') && digits(f.tel.value).length<(X?8:10)){ setErr(f.tel,X?'Coloque o número com o código do país.':'Coloque o DDD e o número.'); erros.push(f.tel); }
+  if(req('tel','Coloque o celular.')){ const us=X&&telEhUS(f.tel.value), n=digits(f.tel.value).replace(us?/^1/:/^$/,'').length;
+    if(us?n!==10:n<(X?8:10)){ setErr(f.tel,us?'Coloque o número com o código de área.':X?'Coloque o número com o código do país.':'Coloque o DDD e o número.'); erros.push(f.tel); } }
   if(f.pagador.value!=='cpf'){
     if(X){ req('reg','Coloque o número de registro da empresa.'); }
     else if(req('cnpj','Coloque o CNPJ.') && !cnpjOk(f.cnpj.value)){ setErr(f.cnpj,'Esse CNPJ não é válido. Confira os números.'); erros.push(f.cnpj); }
@@ -562,13 +575,14 @@ function coletar(){
   const d=Object.fromEntries(new FormData(form)), X=fora();
   delete d.onde;
   if(X){
-    d.estrangeiro='1'; d.cidade=d.cidadeex;
-    d.end=`${d.endex}, ${d.cidade}, ${d.pais}`;
+    d.estrangeiro='1'; d.cidade=d.cidadeex; d.pais='Estados Unidos'; d.us_estado=(d.us_estado||'').toUpperCase();
+    d.endex=`${[d.us_rua,d.us_apto].filter(x=>String(x||'').trim()).join(', ')}, ${d.us_estado} ${d.us_zip}`;
+    d.end=endUS(d.us_rua,d.us_apto,d.cidade,d.us_estado,d.us_zip);
     ['cidadeex','cpf','cep','rua','numero','compl','bairro','uf'].forEach(k=>delete d[k]);
   } else {
     d.uf=(d.uf||'').toUpperCase();
     d.end=`${d.rua}, ${d.numero}${d.compl?', '+d.compl:''}, ${d.bairro}, ${d.cidade}/${d.uf}, CEP ${d.cep}`;
-    ['estrangeiro','doc','pais','cidadeex','endex'].forEach(k=>delete d[k]);
+    ['estrangeiro','doc','pais','cidadeex','endex','us_rua','us_apto','us_estado','us_zip'].forEach(k=>delete d[k]);
   }
   if(d.pagador==='cpf'){ ['cnpj','rs','endpj','rep','rep_nome','rep_cpf','rep_doc','reg','paispj','emailnf','endpj_igual'].forEach(k=>delete d[k]); }
   else if(X){ d.rep_nome=d.rep_nome.trim(); d.rep=d.rep_nome; ['cnpj','rep_cpf','rep_doc'].forEach(k=>delete d[k]); }
@@ -1134,7 +1148,7 @@ const formC=$('#formC');
 /* 124 (12/12/2026): o convidado não paga, então não dá CPF nem passaporte. Preenche nome, e-mail e WhatsApp.
    Celular: com + na frente (de fora do Brasil) fica como a pessoa digitou; sem +, máscara brasileira. */
 const telFora=v=>/^\s*\+/.test(v);
-formC.tel.addEventListener('input',e=>{ if(!telFora(e.target.value)) e.target.value=masks.tel(e.target.value); });
+formC.tel.addEventListener('input',e=>{ if((e.inputType||'').startsWith('delete')) return; if(LANG==='en'&&telEhUS(e.target.value)) e.target.value=masks.telUS(e.target.value); else if(!telFora(e.target.value)) e.target.value=masks.tel(e.target.value); });
 /* Termos aceitos antes da 124 guardam o documento no texto aceito: continuam mostrando, no texto em inglês e no registro. */
 const convDocAceito=()=>!!(C&&C.html&&/inscrito\(a\) no CPF|portador\(a\) do passaporte/.test(C.html));
 formC.addEventListener('input',e=>{ if(e.target.classList.contains('bad')) clearErr(e.target); });
@@ -1143,7 +1157,7 @@ function validarC(){
   const req=(k,msg)=>{ if(!String(f[k].value).trim()){ setErr(f[k],msg); erros.push(f[k]); return false; } clearErr(f[k]); return true; };
   req('nome',tc('Coloque o nome completo.','Please enter your full name.'));
   if(req('email',tc('Coloque o e-mail.','Please enter your email.')) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value)){ setErr(f.email,tc('Esse e-mail parece incompleto.','This email looks incomplete.')); erros.push(f.email); }
-  if(req('tel',tc('Coloque o celular.','Please enter your mobile number.')) && digits(f.tel.value).length<10){ setErr(f.tel,tc('Coloque o DDD e o número. De fora do Brasil, comece com + e o código do país.','Please enter the number with the country code, starting with +.')); erros.push(f.tel); }
+  if(req('tel',tc('Coloque o celular.','Please enter your mobile number.')) && (LANG==='en'&&telEhUS(f.tel.value)&&/^\s*\+\s*1/.test(f.tel.value) ? digits(f.tel.value).length!==11 : digits(f.tel.value).length<10)){ setErr(f.tel,tc('Coloque o DDD e o número. De fora do Brasil, comece com + e o código do país.','Please enter the number with the country code, starting with +.')); erros.push(f.tel); }
   if(erros.length){ erros[0].scrollIntoView({behavior:'smooth',block:'center'}); erros[0].focus({preventScroll:true}); toast(erros.length===1?tc('Falta 1 campo.','1 field missing.'):tc(`Faltam ${erros.length} campos.`,`${erros.length} fields missing.`)); return false; }
   return true;
 }
@@ -1175,7 +1189,7 @@ function textosFormC(){
   const h=p.querySelectorAll('.card h2'); h[0].textContent=tc('Seus dados','Your details'); h[1].textContent=tc('O convite','The invitation');
   const L=(id,pt,en)=>{ const l=p.querySelector(`label[for=${id}]`); if(l) l.firstChild.textContent=tc(pt,en)+' '; };
   L('c_nome','Nome completo','Full name'); L('c_email','E-mail','Email'); L('c_tel','Celular (WhatsApp)','Mobile (WhatsApp)');
-  formC.nome.placeholder=tc('Nome e sobrenome','First and last name'); formC.tel.placeholder=tc('(00) 00000-0000','+1 415 555 0123');
+  formC.nome.placeholder=tc('Nome e sobrenome','First and last name'); formC.tel.placeholder=tc('(00) 00000-0000','+1 (415) 555-0123');
   $('#totalC').innerHTML=tc(`Convite de <b>${esc(C.convidado_por_nome||'')}</b>, por 3 meses: de <b>${esc(dt(C.inicio))}</b> a <b>${esc(dt(fimConv(C.inicio)))}</b>.<br>O convite é gratuito.`,
     `Invitation from <b>${esc(C.convidado_por_nome||'')}</b>, for 3 months: from <b>${esc(dtEn(C.inicio))}</b> to <b>${esc(dtEn(fimConv(C.inicio)))}</b>.<br>The invitation is free.`);
   const b=$('#verContratoC'); if(!b.disabled) b.textContent=tc('Ver os termos','See the terms');
@@ -1376,13 +1390,14 @@ function textosForm(){
   $('#ondeT').textContent=tc('Onde você mora','Where you live');
   $$('#ondeSeg label').forEach(l=>{ const v_=l.querySelector('input').value; l.lastChild.textContent=' '+(v_==='br'?tc('No Brasil','In Brazil'):tc('Fora do Brasil','Outside Brazil')); });
   $('#secEx').textContent=tc('Não pedimos passaporte nem documento, só o endereço, que vai no contrato e na nota fiscal.',"We don't ask for a passport or any ID, just your address, which goes on the contract and the invoice.");
-  L('pais','País','Country'); L('cidadeex','Cidade','City'); L('endex','Endereço, com código postal','Address, with postal code');
-  L('m_reg','Número de registro da empresa, só para a nota fiscal','Company registration number, only for the invoice'); L('paispj','País da empresa','Company country');
+  L('us_rua','Endereço (rua e número)','Street address'); L('us_apto','Apartamento, sala','Apt, suite, unit'); L('cidadeex','Cidade','City'); L('us_estado','Estado','State'); L('us_zip','ZIP code','ZIP code');
+  form.us_apto.placeholder=tc('Opcional','Optional');
+  L('m_reg','Número de registro da empresa, só para a nota fiscal','EIN or company registration number, only for the invoice'); L('paispj','País da empresa','Company country');
   if(X){ L('rs','Nome legal da empresa','Company legal name'); L('endpj','Endereço da sede, com código postal','Headquarters address, with postal code'); L('emailnf','E-mail para a nota fiscal (invoice)','Email for the invoice'); L('tel','Celular (WhatsApp), com código do país','Mobile (WhatsApp), with country code'); }
-  form.pais.placeholder=form.paispj.placeholder=tc('Ex: Estados Unidos','E.g. United States');
-  form.endex.placeholder=tc('Rua, número, complemento, código postal','Street, number, unit, postal code'); form.reg.placeholder=tc('Ex: EIN, Company Number','E.g. EIN, Company Number');
+  form.paispj.placeholder=tc('Ex: Estados Unidos','E.g. United States');
+  form.reg.placeholder=tc('Ex: 12-3456789','E.g. 12-3456789'); form.endpj.placeholder=X?tc('Rua, cidade, estado, ZIP code','Street, City, State ZIP'):'';
   form.nac.placeholder=X?tc('Ex: americano(a)','E.g. American'):'';
-  form.tel.placeholder=X?'+1 415 555 0123':'(00) 00000-0000';
+  form.tel.placeholder=X?'+1 (415) 555-0123':'(00) 00000-0000';
   const sm=p.querySelector('label.same'); if(sm) sm.lastChild.textContent=' '+tc('Mesmo endereço do membro','Same address as the member');
   const b=$('#verContrato'); if(!b.disabled) b.textContent=tc('Ver meu contrato','See my contract');
   updPrices();
@@ -1431,7 +1446,7 @@ function montarMen(d){
 
 <h3>The parties</h3>
 <p><b>THE GROUP LTDA</b>, a Brazilian limited liability company registered with the CNPJ under No. 68.185.930/0001-09, headquartered in Florianópolis, Santa Catarina, Brazil, email contato@ogrupo.com.br, represented herein by its managing officer, Kayoan Felipe Guadagnini, hereinafter <b>THE GROUP</b>.</p>
-<p>${v(d.nome)}, ${v(d.nac)}, ${v(d.prof)}, ${d.estrangeiro?(d.doc?`holder of passport No. ${v(d.doc)}, `:''):`holder of CPF No. ${v(d.cpf)}, `}born on ${v(d.nasc&&dtEn(d.nasc))}, residing at ${v(d.end)}, email ${v(d.email)}, phone ${v(d.tel)}, hereinafter the <b>MEMBER</b>.</p>
+<p>${v(d.nome)}, ${v(d.nac)}, ${v(d.prof)}, ${d.estrangeiro?(d.doc?`holder of passport No. ${v(d.doc)}, `:''):`holder of CPF No. ${v(d.cpf)}, `}born on ${v(d.nasc&&dtEn(d.nasc))}, residing at ${v(d.end&&String(d.end).replace(/, Estados Unidos$/,', United States'))}, email ${v(d.email)}, phone ${v(d.tel)}, hereinafter the <b>MEMBER</b>.</p>
 ${pj&&d.estrangeiro&&d.pagador==='cnpj'?`<p>${v(d.rs)}, a company incorporated and registered abroad (country: ${v(d.paispj)}), under No. ${v(d.reg)}, headquartered at ${v(d.endpj)}, represented by ${v(d.rep_nome)}${d.rep_doc?`, holder of identification document No. ${v(d.rep_doc)}`:''}, hereinafter the <b>PAYING PARTY</b>.</p>`:pj?`<p>${v(d.rs)}, registered with the CNPJ under No. ${v(d.cnpj)}, headquartered at ${v(d.endpj)}, represented by ${d.rep_nome?`${v(d.rep_nome)}, holder of CPF No. ${v(d.rep_cpf)}`:v(d.rep)}, hereinafter the <b>PAYING PARTY</b>.</p>`:''}
 <p>The parties enter into this contract, governed by the clauses below.</p>
 
@@ -1669,7 +1684,7 @@ function renderForm(){
   show('preencher');
   form.reset(); $$('#form .bad').forEach(clearErr);
   if(C.dados) preencheForm(C.dados); else { form.nome.value=C.nome||''; form.tel.value=C.telefone||''; }
-  form.onde.value=C.dados?(C.dados.estrangeiro?'ext':'br'):(enM()?'ext':'br'); ondeTocado=!!C.dados;
+  form.onde.value=enM()?'ext':'br'; ondeTocado=false; // a pílula decide o formato (13/12/2026)
   if(C.dados&&C.dados.estrangeiro){ form.cidadeex.value=C.dados.cidade||''; form.cidade.value=''; }
   ondeAplica();
   syncEnd();
@@ -1716,7 +1731,7 @@ $('#langSw').addEventListener('click',e=>{
   mostraIdioma();
   if(!$('#preencherP').classList.contains('hide')){ textosFormP(); return; }
   if(!$('#preencherC').classList.contains('hide')){ textosFormC(); return; }
-  if(!$('#preencher').classList.contains('hide')){ if(!ondeTocado&&!C.dados){ form.onde.value=enM()?'ext':'br'; $$('#form .bad').forEach(clearErr); ondeAplica(); syncEnd(); } textosForm(); $$('#form .ferr').forEach(e=>{ if(e.textContent&&e.dataset.pt) e.textContent=enM()&&ERR_M_EN[e.dataset.pt]?ERR_M_EN[e.dataset.pt]:e.dataset.pt; }); return; }
+  if(!$('#preencher').classList.contains('hide')){ { form.onde.value=enM()?'ext':'br'; $$('#form .bad').forEach(clearErr); ondeAplica(); syncEnd(); } textosForm(); $$('#form .ferr').forEach(e=>{ if(e.textContent&&e.dataset.pt) e.textContent=enM()&&ERR_M_EN[e.dataset.pt]?ERR_M_EN[e.dataset.pt]:e.dataset.pt; }); return; }
   if(!$('#membro').classList.contains('hide')){
     const top=$('#contrato').scrollTop; renderContrato(true); $('#contrato').scrollTop=top;
     if(C.status==='aceito'||C.status==='pago') mostraFeito({aceito_em:C.aceito_em,sha256:C.sha256,aceite:C.aceite});
