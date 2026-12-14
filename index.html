@@ -142,6 +142,10 @@ input[type=text],input[type=email],input[type=date],input[type=number],select,te
 .wrap>.brand{font-size:0;letter-spacing:0;line-height:0}
 /* Tela de link inválido: sem "The Group" em cima da mensagem (Kayoan, 04/12/2026). */
 #invalido .brand{display:none}
+/* Sem sobretítulo no contrato (Kayoan, 14/12/2026): o título do contrato fica sozinho no topo do cartão e do PDF. */
+.contT{display:none}
+/* Título do contrato sem palavra sozinha na última linha (regra do Kayoan, 13/12/2026). */
+.contract .t{text-wrap:balance}
 .wrap>.brand::before{margin-bottom:20px}
 .linkbox{font-size:14px}
 .banner{font-size:14px}
@@ -343,7 +347,7 @@ input[readonly]{background:var(--warm)}
   </div>
 
   <div class="card">
-    <h2>Contrato</h2>
+    <h2 class="contT">Contrato</h2>
     <div class="contract" id="contrato"></div>
     <div class="progress noprint"><i id="bar"></i></div>
     <p class="hint noprint" id="readHint">Role até o fim para liberar o aceite.</p>
@@ -1632,7 +1636,7 @@ function registroHtml(r,enReg=false){
 async function pdfBlob(r){
   const c={html:C.html?limpo(C.html):montar(D).html}, doc=document.createElement('div');
   doc.className='pdfdoc';
-  doc.innerHTML=`<div class="brand" style="margin-bottom:12px">${marca()}</div><div class="contract">${c.html}</div><h3 style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:24px 0 8px">Registro do aceite eletrônico</h3><div class="reg">${registroHtml(r)}</div>`;
+  doc.innerHTML=`<div class="contract">${c.html}</div><h3 style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:24px 0 8px">Registro do aceite eletrônico</h3><div class="reg">${registroHtml(r)}</div>`;
   const y=window.scrollY; window.scrollTo(0,0);
   try{ await document.fonts.load('400 12px Fustat'); await document.fonts.load('600 12px Fustat'); await document.fonts.ready; }catch{}
   const blob=await html2pdf().set({margin:[12,12,14,12],filename:`${conv()?'Termos do convidado':'Contrato'} The Group ${C.numero}.pdf`,image:{type:'jpeg',quality:.92},html2canvas:{scale:2,useCORS:true,letterRendering:true},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css'],avoid:['p','.dest','h3','.reg div']}}).from(doc).outputPdf('blob');
