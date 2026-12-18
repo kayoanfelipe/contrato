@@ -892,7 +892,7 @@ function montarP(d){
 <p class="num">Contrato nº ${esc(d.id)}</p>
 
 <h3>As partes</h3>
-<p><b>THE GROUP LTDA</b>, sociedade empresária limitada inscrita no CNPJ sob o nº 68.185.930/0001-09, com sede em Florianópolis/SC, e-mail contato@ogrupo.com.br, neste ato representada pelo seu administrador, Kayoan Felipe Guadagnini, daqui em diante chamada <b>THE GROUP</b>.</p>
+<p><b>THE GROUP LTDA</b>, nome fantasia The Group, sociedade empresária limitada inscrita no CNPJ sob o nº 68.185.930/0001-09, com sede na Avenida Campeche, 555, Florianópolis/SC, CEP 88063-300, e-mail contato@ogrupo.com.br, neste ato representada pelo seu administrador, Kayoan Felipe Guadagnini, inscrito no CPF sob o nº ${esc(C.tg_cpf||'')}, daqui em diante chamada <b>THE GROUP</b>.</p>
 ${X?`<p>${v(d.rs)}, marca ${M}, sociedade constituída e registrada no exterior (país: ${v(d.pais)}), sob o nº ${v(d.reg)}, com sede em ${v(d.endpj)}, neste ato representada por ${v(d.rep_nome)}, ${v(d.rep_cargo)}, ${d.rep_doc?`portador(a) do documento de identificação nº ${v(d.rep_doc)}, `:''}e-mail ${v(d.rep_email)}, telefone ${v(d.rep_tel)}, daqui em diante chamada <b>PATROCINADORA</b>.</p>`:`<p>${v(d.rs)}, marca ${M}, inscrita no CNPJ sob o nº ${v(d.cnpj)}, com sede em ${v(d.endpj)}, neste ato representada por ${v(d.rep_nome)}, ${v(d.rep_cargo)}, inscrito(a) no CPF sob o nº ${v(d.rep_cpf)}, e-mail ${v(d.rep_email)}, telefone ${v(d.rep_tel)}, daqui em diante chamada <b>PATROCINADORA</b>.</p>`}
 <p>As partes celebram este contrato, que se rege pelas cláusulas abaixo.</p>
 
@@ -1020,7 +1020,7 @@ function montarPen(d){
 <p class="num">Contract no. ${esc(d.id)}</p>
 
 <h3>The parties</h3>
-<p><b>THE GROUP LTDA</b>, a Brazilian limited liability company enrolled in the CNPJ under no. 68.185.930/0001-09, headquartered in Florianópolis/SC, Brazil, e-mail contato@ogrupo.com.br, represented herein by its managing partner, Kayoan Felipe Guadagnini, hereinafter <b>THE GROUP</b>.</p>
+<p><b>THE GROUP LTDA</b>, trade name The Group, a Brazilian limited liability company enrolled in the CNPJ under no. 68.185.930/0001-09, headquartered at Avenida Campeche, 555, Florianópolis/SC, Brazil, ZIP code 88063-300, e-mail contato@ogrupo.com.br, represented herein by its managing partner, Kayoan Felipe Guadagnini, enrolled in the CPF under no. ${esc(C.tg_cpf||'')}, hereinafter <b>THE GROUP</b>.</p>
 ${partes}
 <p>The parties enter into this contract, governed by the clauses below.</p>
 
@@ -1702,6 +1702,7 @@ async function carregar(){
   try{ C=await rpc('abrir_contrato',{p_token:TOKEN}); }catch{ show('invalido'); return; }
   document.querySelectorAll('.brand').forEach(b=>{ if(/Contrato de/.test(b.textContent)) b.textContent=marca(); });
   if(!C||C.status==='invalido'){ show('invalido'); return; }
+  if(patro()&&!C.tg_cpf&&['enviado','preenchido'].includes(C.status)){ show('invalido'); return; }
   if(!C.meio&&!conv()&&['enviado','preenchido'].includes(C.status)){ $('#invalido').firstElementChild.innerHTML='<div class="brand" style="margin-bottom:10px">The Group</div>'+(LANG==='en'||/tg_lang=en/.test(document.cookie)?'This link is for a contract model that is no longer valid.<br>Please ask Kayoan for a new link on WhatsApp.':'Este link é de um modelo de contrato que não vale mais.<br>Peça um link novo ao Kayoan pelo WhatsApp.'); show('invalido'); return; }
   if(patro()){ let l=null; try{ l=localStorage.getItem('tg_contrato_lang'); }catch{} LANG=l==='en'||l==='pt'?l:(ext()?'en':'pt'); document.querySelectorAll('.brand').forEach(b=>{ if(/Contrato de|contract/i.test(b.textContent)) b.textContent=marca(); }); }
   if(!patro()){ const q=new URLSearchParams(location.search).get('lang'), m=document.cookie.match(/(?:^|; )tg_lang=(pt|en)/); LANG=q==='en'||q==='pt'?q:(m?m[1]:'pt'); }
