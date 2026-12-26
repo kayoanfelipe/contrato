@@ -357,7 +357,7 @@ input[readonly]{background:var(--warm)}
     <p class="gate noprint" id="gateHint">As caixas abaixo liberam depois que você rolar o texto acima até o fim, dentro do quadro.</p>
     <div class="card" id="caixasCard">
       <h2>Antes de aceitar</h2>
-      <label class="check"><input type="checkbox" class="ck" value="renovacao"><span>Entendi como funciona a <b>renovação</b>.<small>Depois de 12 meses, posso renovar por <span class="vRenov"></span>. Só renova se eu confirmar e fizer o pagamento combinado. Nada é cobrado sozinho.</small></span></label>
+      <label class="check"><input type="checkbox" class="ck" value="renovacao"><span>Entendi como funciona a <b>renovação</b>.<small>Antes de completar 12 meses, o The Group fala comigo sobre a renovação. Só renova se eu confirmar e fizer o pagamento combinado. Nada é cobrado sozinho.</small></span></label>
       <label class="check"><input type="checkbox" class="ck" value="saida e atraso"><span>Entendi a regra de <b>saída</b> e a de <b>atraso</b>.<small>Entendi que, depois dos 7 dias de arrependimento, não há devolução, e o que eu combinei de pagar continua devido. Pagamento atrasado tem multa de 2% e juros de 1% ao mês.</small></span></label>
       <label class="check"><input type="checkbox" class="ck" value="sigilo e conduta"><span>Concordo com o <b>sigilo absoluto e as regras de conduta</b>.<small>Sem pitch, sem print, sem gravação. Quebra de sigilo é exclusão.</small></span></label>
       <label class="check"><input type="checkbox" class="ck" value="convite"><span>Estou ciente do <b>convite de membro</b>: é um benefício do grupo, com regras que podem mudar. Eu respondo por quem eu convidar e perco o direito de convidar se o convidado quebrar as regras.</span></label>
@@ -370,13 +370,6 @@ input[readonly]{background:var(--warm)}
       <div class="seg">
         <label><input type="radio" name="img" value="Sim"> Sim, autorizo</label>
         <label><input type="radio" name="img" value="Não"> Não autorizo</label>
-      </div>
-      <div id="anuBox" class="hide" style="margin-top:16px">
-        <p style="margin:0 0 12px;font-size:14px;color:var(--ink-2)">Você autoriza o The Group a anunciar a sua chegada ao grupo nas redes sociais, como convidado?</p>
-        <div class="seg">
-          <label><input type="radio" name="anu" value="Sim"> Sim, autorizo</label>
-          <label><input type="radio" name="anu" value="Não"> Não autorizo</label>
-        </div>
       </div>
     </div>
 
@@ -529,7 +522,7 @@ form.cnpj.addEventListener('input',async()=>{
 });
 function updPrices(){
   if(enM()){ $('#total').innerHTML= C&&C.meio
-    ? `Contract amount: <b>${dinheiro(+C.anual,moedaDe(),'en')}</b>, for 12 months.<br>Agreed with The Group: <b>${esc(MEIOS_EN[C.meio]||'')}</b>, ${esc(C.condicoes||'')}.`
+    ? `Contract amount: <b>${dinheiro(+C.anual,moedaDe(),'en')}</b>, for 12 months.<br>Agreed with The Group: <b>${esc(MEIOS_EN[C.meio]||'')}</b>, ${esc(condEn(C.condicoes))}.`
     : `Payment terms are agreed with The Group.`; return; }
   $('#total').innerHTML= C&&C.meio
     ? `Valor do contrato: <b>${dinheiro(+C.anual,moedaDe(),'pt')}</b>, por 12 meses.<br>Combinado com o The Group: <b>${esc(meioTxt(C.meio))}</b>, ${esc(C.condicoes||'')}.`
@@ -607,9 +600,12 @@ $('#verContrato').onclick=async()=>{
 };
 
 /* ---------- CONTRATO ---------- */
+// Desde 26/12/2026: acesso único de R$ 12 mil, sem tudo incluso. Quem aceitou antes assinou outro texto:
+// o português aceito fica congelado em C.html, e o resumo e a leitura em inglês usam o texto antigo quando antes12() é verdade.
+const antes12=()=>!!(C&&(C.status==='aceito'||C.status==='pago')&&C.html&&!C.html.includes('The Group House'));
 // Texto do rascunho de 15/11/2026: sem pagamento mês a mês. Meio e condições vêm da central.
 function montar(d){
-  const anual=+d.anual||30000, renov=+d.renov||15000;
+  const anual=+d.anual||12000, renov=+d.renov||12000;
   const fim=fimVig(d.inicio), pj=d.pagador!=='cpf', patro=d.pagador==='patrocinio', ren=d.tipo==='renovacao';
   return {anual,renov,fim,pj,patro,meio:d.meio,condicoes:d.condicoes,html:`
 <h3 class="t">Contrato de ${ren?'Renovação':'Adesão'}, Cultura e Confidencialidade do The Group</h3>
@@ -622,14 +618,14 @@ ${pj&&d.estrangeiro&&d.pagador==='cnpj'?`<p>${v(d.rs)}, sociedade constituída e
 <p>As partes celebram este contrato, que se rege pelas cláusulas abaixo.</p>
 
 <h3>1. O que é o The Group</h3>
-<p>1.1. O The Group é um grupo privado e restrito de convivência, conexão e troca entre fundadores e operadores que escalam infoprodutos, nutracêuticos, SaaS e aplicativos.</p>
-${ren?`<p>1.2. O MEMBRO já faz parte do grupo. Este contrato renova a sua participação por mais 12 (doze) meses, no modelo atual, e passa a valer no lugar das condições em que ele entrou a partir do início da vigência (cláusula 4.1).</p>`:`<p>1.2. A entrada no grupo depende da curadoria do THE GROUP. A aprovação na curadoria vem antes deste contrato, e o pagamento é a última etapa da admissão.</p>`}
-<p>1.3. O MEMBRO declara que atua ou já atuou com operação própria em infoprodutos, nutracêuticos, SaaS ou aplicativos e que não participa do grupo com o objetivo de vender produtos ou serviços aos outros membros.</p>
+<p>1.1. O The Group é um grupo privado e restrito de convivência, conexão e troca entre fundadores e operadores que escalam infoprodutos, nutracêuticos, SaaS, aplicativos e marcas DTC.</p>
+${ren?`<p>1.2. O MEMBRO já faz parte do grupo. Este contrato renova a sua participação por mais 12 (doze) meses, no modelo atual, e passa a valer no lugar das condições em que ele entrou a partir do início da vigência (cláusula 4.1).</p>`:`<p>1.2. A entrada no grupo depende da curadoria do THE GROUP. A aprovação na curadoria vem antes deste contrato${patro?'.':', e o pagamento é a última etapa da admissão.'}</p>`}
+<p>1.3. O MEMBRO declara que atua ou já atuou com operação própria em infoprodutos, nutracêuticos, SaaS, aplicativos ou marcas DTC e que não participa do grupo com o objetivo de vender produtos ou serviços aos outros membros.</p>
 
 <h3>2. O que o membro recebe</h3>
-<p>2.1. Durante a vigência, o MEMBRO tem acesso a: (a) o grupo no aplicativo próprio do The Group, com o grupo geral e os subgrupos por cidade; (b) os encontros mensais regionais, em formatos como jantar, almoço, charuto, kart ou golfe, com local, data e formato definidos pelo THE GROUP; (c) as edições da The House realizadas durante a vigência (hoje, duas por ano); (d) o podcast do The Group, com a possibilidade de participar como convidado, a critério da curadoria; (e) acompanhamento individual: um contato leve a cada 30 (trinta) dias e uma conversa de acompanhamento a cada 90 (noventa) dias; (f) convites para eventos de empresas parceiras, quando houver.</p>
-${patro?`<p>2.2. <b>Encontros presenciais.</b> Esta vaga não tem o tudo incluso. Na The House, o MEMBRO não paga a entrada e tem a alimentação e a bebida servidas no evento. A hospedagem, o deslocamento e a própria parte nos encontros mensais ficam por conta do MEMBRO.</p>`:ren?`<p>2.2. <b>Encontros presenciais.</b> O MEMBRO paga a própria parte em cada encontro mensal e o ingresso da The House, que é informado antes de cada edição. <b>A passagem, o deslocamento e a hospedagem ficam por conta do MEMBRO.</b></p>`:`<p>2.2. <b>Primeiro ano com tudo incluso.</b> No primeiro ano de contrato, os encontros presenciais são oferecidos com tudo incluso: na The House, ingresso, hospedagem, alimentação e bebida; nos encontros mensais, a refeição e a bebida do encontro. <b>A passagem, o deslocamento e a hospedagem nos encontros mensais ficam por conta do MEMBRO.</b> O tudo incluso vale enquanto o MEMBRO estiver com os pagamentos em dia.</p>`}
-<p>2.3. Datas, cidades, formatos e o nome dos encontros e do podcast podem mudar ao longo do ano. O THE GROUP se compromete a realizar, durante a vigência, ao menos um encontro por mês e duas edições da The House por ano, avisando o MEMBRO com antecedência.</p>
+<p>2.1. Durante a vigência, o MEMBRO tem acesso a: (a) o grupo no aplicativo próprio do The Group, com o grupo geral e os subgrupos; (b) a The Particle, a inteligência artificial do grupo, dentro do aplicativo; (c) os encontros mensais regionais, em formatos como jantar, almoço, charuto, kart ou golfe, com local, data e formato definidos pelo THE GROUP; (d) a participação nas edições da The Group House realizadas durante a vigência (hoje, duas por ano), nas condições da cláusula 2.2; (e) o podcast do The Group, com a possibilidade de participar como convidado, a critério da curadoria; (f) acompanhamento individual: uma conversa a cada 90 (noventa) dias; (g) convites para eventos de empresas parceiras, quando houver.</p>
+${patro?`<p>2.2. <b>The Group House.</b> O MEMBRO não paga o ingresso, que inclui a comida e a bebida servidas no evento.</p>`:`<p>2.2. <b>The Group House.</b> O ingresso é pago à parte e inclui a comida e a bebida servidas no evento. O valor é informado antes de cada edição. Nos encontros mensais, quando houver custo, o MEMBRO paga a própria parte e é avisado antes.</p>`}
+<p>2.3. Datas, cidades, formatos e o nome dos encontros e do podcast podem mudar ao longo do ano. O THE GROUP se compromete a realizar, durante a vigência, ao menos um encontro por mês e duas edições da The Group House por ano, avisando o MEMBRO com antecedência.</p>
 <p>2.4. <b>Convite de membro.</b> O THE GROUP pode oferecer ao MEMBRO, como benefício do grupo e não como direito deste contrato, a possibilidade de convidar uma pessoa do mercado para passar um período no grupo. As regras desse convite (quantidade, prazo, curadoria e termos do convidado) são definidas pelo THE GROUP e podem mudar a qualquer momento. Quem convida responde pelo convidado dentro do grupo. Se o convidado quebrar o sigilo ou as regras de conduta, o MEMBRO perde o direito de convidar.</p>
 
 <h3>3. O que o The Group não promete</h3>
@@ -695,11 +691,10 @@ ${patro?`<p>10.1. <b>Direito de arrependimento.</b> O MEMBRO pode desistir deste
 
 <div class="dest">
 <h3 style="margin-top:0">11. Renovação</h3>
-<p>11.1. Ao fim dos 12 (doze) meses, o MEMBRO pode renovar por mais 12 (doze) meses, pelo valor de <b>${valorP(renov,moedaDe(d),'pt')}</b>, ${patro?'pago pelo próprio MEMBRO, por um dos meios aceitos pelo THE GROUP':'pago por um dos meios da cláusula 5.2'}.</p>
-<p>11.2. Pelo menos 60 (sessenta) dias antes do fim da vigência, o THE GROUP envia ao MEMBRO um resumo do seu ano no grupo e as condições da renovação.</p>
-<p>11.3. <b>A renovação só vale se o MEMBRO confirmar e fizer o pagamento combinado.</b> Nenhum valor é cobrado sozinho. Quem não confirmar até o fim da vigência deixa o grupo quando o contrato acabar, sem multa e sem dívida.</p>
-<p>11.4. Na renovação, os encontros presenciais não têm tudo incluso: o MEMBRO paga a própria parte em cada encontro e o ingresso da The House, que é informado antes de cada edição.</p>
-<p style="margin:0">11.5. Todas as demais cláusulas deste contrato continuam valendo na renovação.</p>
+<p>11.1. Ao fim dos 12 (doze) meses, as partes podem renovar este contrato por mais 12 (doze) meses. Antes do fim da vigência, o THE GROUP entra em contato com o MEMBRO para falar da renovação e combinar as condições.${patro?' A renovação é paga pelo próprio MEMBRO.':''}</p>
+<p>11.2. <b>A renovação só vale se o MEMBRO confirmar e fizer o pagamento combinado.</b> Nenhum valor é cobrado sozinho. Quem não confirmar até o fim da vigência deixa o grupo quando o contrato acabar, sem multa e sem dívida.</p>
+${patro?`<p>11.3. Na renovação, o MEMBRO passa a pagar o ingresso da The Group House, com o valor informado antes de cada edição.</p>
+`:''}<p style="margin:0">${patro?'11.4':'11.3'}. Todas as demais cláusulas deste contrato continuam valendo na renovação.</p>
 </div>
 
 <h3>12. Uso de imagem</h3>
@@ -737,6 +732,19 @@ const SEG_EN={'Plataforma':'Platform','SaaS':'SaaS','Fábrica':'Manufacturing','
 const MEIOS_EN={pix:'Pix or bank transfer',link:'payment link by credit card',cripto:'cryptocurrency',payoneer:'Payoneer',lootrush:'LootRush',parcelado3:'payment in 3 (three) monthly installments, by one of the methods in clause 5.2',parcelado:'payment in monthly installments, by one of the methods in clause 5.2'};
 const cotaTxt=c=>(en()?COTA_EN:COTA_NOME)[c]||'';
 const segTxt=s=>en()?(SEG_EN[s]||s||''):(s||'');
+// As condições nascem em português na central. Aqui viram inglês; o que não for reconhecido remete à versão em português, que é a que vale.
+const N_EN=['','one','two','three','four','five','six'];
+const condEn=t=>{ t=String(t||'').trim().replace(/[.;]+$/,''); if(!t) return '';
+  const din=x=>x.replace(/(US\$|R\$)\s*([\d.]+),(\d{2})/g,(_,m,i,c)=>`${m} ${i.replace(/\./g,',')}.${c}`);
+  const dia=x=>x.replace(/(\d{2})\/(\d{2})\/(\d{4})/g,(_,d,m,a)=>dtEn(`${a}-${m}-${d}`));
+  const lista=x=>{ const p=x.split(/\s*;\s*|,\s+|\s+e\s+/).filter(Boolean).map(y=>dia(din(y.trim()))); return p.length>1?p.slice(0,-1).join(p.some(y=>/, \d{4}$/.test(y))?'; ':', ')+' and '+p[p.length-1]:p[0]||''; };
+  let r;
+  if(r=t.match(/^(?:pix )?à vista(?:,? até (\d{2}\/\d{2}\/\d{4}))?$/i)) return r[1]?`in full, by ${dia(r[1])}`:'in full';
+  if(/^(?:pix )?à vista,? na assinatura$/i.test(t)) return 'in full, on signing';
+  if(r=t.match(/^parcelado em (\d+) vezes(?:, com a compra feita até (\d{2}\/\d{2}\/\d{4}))?$/i)) return `in ${r[1]} installments${r[2]?`, with the purchase made by ${dia(r[2])}`:''}`;
+  if(r=t.match(/^em (\d+) \([^)]*\) parcelas de (.+?)( cada)?, com vencimento em (.+)$/i)) return `in ${r[1]} (${N_EN[+r[1]]||r[1]}) installments of ${lista(r[2])}${r[3]?' each':''}, due on ${lista(r[4])}`;
+  if(r=t.match(/^(?:pagamento )?(?:via |por )?trans?fer[êe]ncia(?: banc[áa]ria)?(?: via (.+))?$/i)) return r[1]?`via ${r[1]}`:'by transfer';
+  return 'under the terms written in the Portuguese version'; };
 const meioP=m=>en()?(MEIOS_EN[m]||''):meioTxt(m);
 /* Valor na moeda do contrato. Em português: R$ 15.000,00 ou US$ 20.000,00. Em inglês: R$15,000.00 ou US$20,000.00. */
 const moedaDe=d=>(d&&d.moeda)||(C&&C.moeda)||'BRL';
@@ -802,7 +810,7 @@ function textosFormP(){
   $$('#preencherP .pbr').forEach(el=>{ el.classList.toggle('hide',X); el.querySelectorAll('input').forEach(i=>i.disabled=X); });
   $$('#preencherP .pex').forEach(el=>{ el.classList.toggle('hide',!X); el.querySelectorAll('input').forEach(i=>i.disabled=!X); });
   $('#saudPP').textContent=tp('saudP')(C.nome||(en()?'Your company':'Sua empresa'));
-  $('#totalP').innerHTML=tp('total')(esc(cotaTxt(C.cota)),esc(segTxt(C.segmento)),valorP(+C.anual,moedaDe()),esc(meioP(C.meio)),esc(C.condicoes||''));
+  $('#totalP').innerHTML=tp('total')(esc(cotaTxt(C.cota)),esc(segTxt(C.segmento)),valorP(+C.anual,moedaDe()),esc(meioP(C.meio)),esc(en()?condEn(C.condicoes):C.condicoes||''));
   $('#verContratoP').textContent=tp('pVer');
 }
 const formP=$('#formP');
@@ -864,26 +872,26 @@ function montarP(d){
   const cota=d.cota, pri=cota==='principal', ofi=cota==='oficial', apo=cota==='apoiador', M=v(d.marca), benef=d.membro_beneficiado&&!apo, X=!!d.empresa_exterior, moeda=moedaDe(d), vagas=vagasDe(d);
   const lista=xs=>xs.map((x,i)=>`(${'abcdefghi'[i]}) ${x}`).join('; ');
   const entrega=pri?lista([
-    `<b>The House:</b> nas 2 (duas) edições do ano, a The House é "apresentada por" ${M}; logo grande e sozinho no backdrop principal; 3 (três) convites por edição; o brinde de abertura do evento (o momento de erguer as taças), feito por um representante da marca, sem palestra; presença da marca no vídeo do evento; e, a cada edição, a possibilidade de trazer uma experiência para a casa, por conta da PATROCINADORA e com aprovação do THE GROUP`,
+    `<b>The Group House:</b> nas 2 (duas) edições do ano, a The Group House é "apresentada por" ${M}; logo grande e sozinho no backdrop principal; 3 (três) convites por edição; o brinde de abertura do evento (o momento de erguer as taças), feito por um representante da marca, sem palestra; presença da marca no vídeo do evento; e, a cada edição, a possibilidade de trazer uma experiência para a casa, por conta da PATROCINADORA e com aprovação do THE GROUP`,
     `<b>Encontros mensais:</b> todo encontro é "apresentado por" ${M}, no convite, nas peças e no local; presença da marca com kit, brinde ou mesa, aprovados pelo THE GROUP; e um representante da PATROCINADORA em até 3 (três) encontros por ano, escolhidos em conjunto`,
     `<b>Podcast do The Group:</b> agradecimento em destaque no encerramento de todo episódio publicado na vigência, e presença da marca nos cortes`,
     `<b>Aplicativo:</b> primeiro lugar na aba de parceiros, com um benefício exclusivo para os membros, oferecido pela PATROCINADORA e definido em conjunto`,
     `<b>Site:</b> logo grande na home de ogrupo.com.br e no topo de /parcerias, com link para o site da PATROCINADORA`,
-    `<b>Instagram:</b> marcação em todo conteúdo de encontro e de The House, e 6 (seis) posts em collab no ano, sendo 2 (dois) da The House e 4 (quatro) de encontros`,
+    `<b>Instagram:</b> marcação em todo conteúdo de encontro e de The Group House, e 6 (seis) posts em collab no ano, sendo 2 (dois) da The Group House e 4 (quatro) de encontros`,
     vagas===1?`<b>1 (uma) entrada no grupo</b> para um cliente da PATROCINADORA, nos termos da cláusula 4`:`<b>${vagas===2?'2 (duas)':'3 (três)'} entradas no grupo</b> para clientes da PATROCINADORA, nos termos da cláusula 4`,
     `<b>Relatório:</b> depois de cada evento, fotos, alcance e presença em número e perfil, sem nomes; e todo mês, visitas ao site e cliques no link da marca`,
     `<b>Reunião de alinhamento</b> nos termos da cláusula 3.4`])
   :ofi?lista([
-    `<b>The House:</b> presença nas 2 (duas) edições do ano; logo na parede de parceiros; 3 (três) convites por edição; e, a cada edição, a possibilidade de trazer uma experiência para a casa com o nome da marca (por exemplo, "o pôquer é da" ${M}), por conta da PATROCINADORA e com aprovação do THE GROUP`,
+    `<b>The Group House:</b> presença nas 2 (duas) edições do ano; logo na parede de parceiros; 3 (três) convites por edição; e, a cada edição, a possibilidade de trazer uma experiência para a casa com o nome da marca (por exemplo, "o pôquer é da" ${M}), por conta da PATROCINADORA e com aprovação do THE GROUP`,
     `<b>Encontros mensais:</b> presença da marca nos encontros com brinde, item no cardápio ou mesa, combinados com o THE GROUP e aprovados por ele; e um representante da PATROCINADORA em 1 (um) encontro por ano, escolhido em conjunto. Os encontros continuam apresentados pelo parceiro principal`,
     `<b>Podcast do The Group:</b> agradecimento no encerramento, junto com os outros parceiros oficiais, e presença da marca nos cortes`,
     `<b>Aplicativo:</b> logo e benefício na aba de parceiros, abaixo do parceiro principal`,
     `<b>Site:</b> logo médio em ogrupo.com.br/parcerias, com link para o site da PATROCINADORA`,
-    `<b>Instagram:</b> marcação no conteúdo da The House e dos encontros em que a marca estiver presente, e 1 (um) post em collab no ano`,
-    `<b>Relatório:</b> a cada The House e nos encontros em que a marca estiver presente`,
+    `<b>Instagram:</b> marcação no conteúdo da The Group House e dos encontros em que a marca estiver presente, e 1 (um) post em collab no ano`,
+    `<b>Relatório:</b> a cada The Group House e nos encontros em que a marca estiver presente`,
     `<b>Reunião de alinhamento</b> nos termos da cláusula 3.4`])
   :lista([
-    `<b>Nos eventos:</b> a cada encontro e The House, as partes combinam se a marca entra com produto, como charuto personalizado, caixa de vinho ou brinde. O THE GROUP define o que é entregue aos membros e o que fica exposto no evento. O apoiador não aparece no backdrop nem nos cortes do podcast`,
+    `<b>Nos eventos:</b> a cada encontro e The Group House, as partes combinam se a marca entra com produto, como charuto personalizado, caixa de vinho ou brinde. O THE GROUP define o que é entregue aos membros e o que fica exposto no evento. O apoiador não aparece no backdrop nem nos cortes do podcast`,
     `<b>Aplicativo:</b> benefício na aba de parceiros`,
     `<b>Site:</b> logo pequeno em ogrupo.com.br/parcerias, com link para o site da PATROCINADORA`,
     `<b>Instagram:</b> menção em story do evento em que o produto da marca entrou`]);
@@ -897,7 +905,7 @@ ${X?`<p>${v(d.rs)}, marca ${M}, sociedade constituída e registrada no exterior 
 <p>As partes celebram este contrato, que se rege pelas cláusulas abaixo.</p>
 
 <h3>1. O que é o The Group</h3>
-<p>1.1. O The Group é um grupo privado e restrito às mentes por trás das operações mais lucrativas do mercado: quem escala infoprodutos, nutracêuticos, SaaS, aplicativos e marcas DTC. Durante o ano, o THE GROUP realiza: (a) encontros mensais regionais, em formatos como jantar, almoço, charuto, kart ou golfe; (b) duas edições por ano da The House; (c) o podcast do The Group, com episódios e cortes; (d) o aplicativo do The Group, com a aba de parceiros, aberta só para membros; (e) o site ogrupo.com.br, com a página /parcerias, que recebe tráfego pago todo mês; (f) conteúdo no Instagram de todo encontro e de toda The House.</p>
+<p>1.1. O The Group é um grupo privado e restrito às mentes por trás das operações que escalam com resposta direta, em infoprodutos, nutracêuticos, SaaS, aplicativos e marcas DTC. Durante o ano, o THE GROUP realiza: (a) encontros mensais regionais, em formatos como jantar, almoço, charuto, kart ou golfe; (b) duas edições por ano da The Group House; (c) o podcast do The Group, com episódios e cortes; (d) o aplicativo do The Group, com a aba de parceiros, aberta só para membros; (e) o site ogrupo.com.br, com a página /parcerias, que recebe tráfego pago todo mês${apo?'':'; (f) conteúdo no Instagram de todo encontro e de toda The Group House'}.</p>
 <p>1.2. A PATROCINADORA contrata uma cota anual de patrocínio para ter a sua marca presente nessas frentes, nos termos deste contrato. A cota não dá à PATROCINADORA participação no grupo, acesso ao aplicativo dos membros nem acesso aos dados dos membros.</p>
 
 <h3>2. A cota contratada</h3>
@@ -905,19 +913,19 @@ ${X?`<p>${v(d.rs)}, marca ${M}, sociedade constituída e registrada no exterior 
 <p>2.2. ${pri?'<b>Exclusividade.</b> Durante a vigência, nenhuma outra empresa do segmento da cláusula 2.1 entra em nenhum nível de patrocínio do THE GROUP. A cota de parceiro principal tem uma única vaga.'
  :ofi?'<b>Exclusividade.</b> Durante a vigência, o THE GROUP não contrata outro parceiro oficial no segmento da cláusula 2.1. A cota de parceiro oficial tem até 4 (quatro) vagas, uma por segmento.'
  :'A cota de apoiador tem até 6 (seis) vagas e não tem exclusividade de segmento, salvo no segmento do parceiro principal, que nenhum apoiador pode ocupar.'}</p>
-<p>2.3. O THE GROUP pode mudar datas, cidades, formatos e nomes dos encontros, da The House e do podcast ao longo do ano, avisando a PATROCINADORA com antecedência. O THE GROUP se compromete a realizar, durante a vigência, ao menos um encontro por mês e duas edições da The House.</p>
+<p>2.3. O THE GROUP pode mudar datas, cidades, formatos e nomes dos encontros, da The Group House e do podcast ao longo do ano, avisando a PATROCINADORA com antecedência. O THE GROUP se compromete a realizar, durante a vigência, ao menos um encontro por mês e duas edições da The Group House.</p>
 
 <h3>3. O que a patrocinadora recebe</h3>
 <p>3.1. Durante a vigência, a PATROCINADORA recebe: ${entrega}.</p>
-<p>3.2. ${apo?'Cláusula não aplicável a esta cota.':'<b>Convites e representantes.</b> Os nomes dos convidados da The House e do representante nos encontros são informados ao THE GROUP com antecedência. O THE GROUP pode recusar um nome indicado, e a PATROCINADORA pode indicar outra pessoa no lugar. O convite dá acesso à edição da The House, com a alimentação e a bebida servidas no evento. Nos encontros mensais, a refeição do representante é por conta do THE GROUP. O deslocamento e a hospedagem dos convidados e dos representantes ficam por conta da PATROCINADORA. Convite não usado numa edição se perde e não passa para a edição seguinte.'}</p>
+<p>3.2. ${apo?'Cláusula não aplicável a esta cota.':'<b>Convites e representantes.</b> Os nomes dos convidados da The Group House e do representante nos encontros são informados ao THE GROUP com antecedência. O THE GROUP pode recusar um nome indicado, e a PATROCINADORA pode indicar outra pessoa no lugar. O convite dá acesso à edição da The Group House, com a alimentação e a bebida servidas no evento. Nos encontros mensais, a refeição do representante é por conta do THE GROUP. O deslocamento e a hospedagem dos convidados e dos representantes ficam por conta da PATROCINADORA. Convite não usado numa edição se perde e não passa para a edição seguinte.'}</p>
 <p>3.3. <b>Produto, brinde, ativação e experiência.</b> Tudo o que a PATROCINADORA levar aos eventos, como produto, brinde, kit, ativação ou experiência, é à parte do valor da cota, fica por conta dela e depende de aprovação prévia do THE GROUP sobre o que entra, como e quando.</p>
-<p>3.4. ${apo?'Cláusula não aplicável a esta cota.':'<b>Reunião de alinhamento.</b> Pelo menos uma vez a cada 90 (noventa) dias, as partes fazem uma reunião, presencial ou por vídeo, e podem marcar outras antes de um encontro ou de uma edição da The House. A reunião serve para definir o que a marca leva aos próximos eventos e para o THE GROUP apresentar os números do período: visibilidade, alcance, presença nos eventos e visitas e cliques vindos do The Group para o link da marca.'}</p>
+<p>3.4. ${apo?'Cláusula não aplicável a esta cota.':'<b>Reunião de alinhamento.</b> Pelo menos uma vez a cada 90 (noventa) dias, as partes fazem uma reunião, presencial ou por vídeo, e podem marcar outras antes de um encontro ou de uma edição da The Group House. A reunião serve para definir o que a marca leva aos próximos eventos e para o THE GROUP apresentar os números do período: visibilidade, alcance, presença nos eventos e visitas e cliques vindos do The Group para o link da marca.'}</p>
 <p>3.5. <b>Começo das entregas.</b> As entregas começam depois que o THE GROUP confirma o pagamento (cláusula 6.1). Eventos que acontecerem antes disso não entram na cota.</p>
 
 ${pri?`<h3>4. Entradas no grupo para clientes da patrocinadora</h3>
 ${vagas===1?`<p>4.1. A PATROCINADORA pode indicar 1 (um) cliente da sua empresa para entrar no grupo, em até 90 (noventa) dias a partir do início da vigência (cláusula 6.1). Passado esse prazo, a vaga não usada se perde. O indicado passa pela curadoria do THE GROUP, que pode recusar a indicação sem precisar justificar. Dentro do prazo, a PATROCINADORA pode indicar outra pessoa no lugar de quem foi recusado.</p>`:`<p>4.1. A PATROCINADORA pode indicar até ${NUM_PT[vagas]} clientes da sua empresa para entrar no grupo, em até 90 (noventa) dias a partir do início da vigência (cláusula 6.1). Passado esse prazo, as vagas não usadas se perdem. Cada indicado passa pela curadoria do THE GROUP, que pode recusar a indicação sem precisar justificar. Dentro do prazo, a PATROCINADORA pode indicar outra pessoa no lugar de quem foi recusado.</p>`}
 <p>4.2. Cada indicado aprovado aceita o próprio contrato de membro do The Group, como vaga paga pela PATROCINADORA, e segue todas as regras do grupo como qualquer outro membro. O valor dessas vagas já está incluído no valor da cota.</p>
-<p>4.3. O indicado tem acesso ao grupo, aos encontros mensais e às edições da The House, sem o tudo incluso. Na The House, ele não paga a entrada e tem a alimentação e a bebida servidas no evento. A hospedagem, o deslocamento e a própria parte nos encontros mensais ficam por conta dele. Cada indicado recebe um press kit da marca e do The Group na entrada.</p>
+<p>4.3. O indicado tem acesso ao grupo, aos encontros mensais e às edições da The Group House. Na The Group House, ele não paga a entrada e tem a alimentação e a bebida servidas no evento. Cada indicado recebe um press kit da marca e do The Group na entrada.</p>
 <p>4.4. As vagas valem enquanto este contrato estiver ativo. Quando este contrato terminar, no fim da vigência sem renovação ou antes dele, o THE GROUP avisa os indicados e oferece a cada um continuar no grupo pagando a própria vaga. Quem não aceitar deixa o grupo. A PATROCINADORA não tem nenhuma obrigação sobre essas vagas depois do fim deste contrato.</p>
 <p>4.5. A PATROCINADORA não recebe dados dos indicados nem acesso ao grupo por ter pago as vagas.</p>`:naoAplica('4. Entradas no grupo para clientes da patrocinadora')}
 
@@ -938,7 +946,7 @@ ${destP(`6.2. <b>Valor.</b> O valor da cota é de <b>${valorP(+d.anual,moeda,'pt
 <h3>7. Atraso no pagamento</h3>
 <p>7.1. Esta cláusula vale só quando o pagamento for feito em partes combinadas diretamente com o THE GROUP (cláusula 6.3, a).</p>
 <p>7.2. Se uma parte combinada não for paga na data, o valor em atraso tem multa de 2% (dois por cento) e juros de 1% (um por cento) ao mês.</p>
-<p>7.3. Depois de 15 (quinze) dias de atraso, as entregas ficam suspensas até o pagamento, e a suspensão não interrompe a contagem da vigência. Para estar numa edição da The House, a PATROCINADORA precisa estar com as partes vencidas pagas antes do evento.</p>
+<p>7.3. Depois de 15 (quinze) dias de atraso, as entregas ficam suspensas até o pagamento, e a suspensão não interrompe a contagem da vigência. Para estar numa edição da The Group House, a PATROCINADORA precisa estar com as partes vencidas pagas antes do evento.</p>
 <p>7.4. Depois de 60 (sessenta) dias de atraso, o THE GROUP pode encerrar o contrato, cobrar os valores em aberto e reabrir a vaga para outra marca.</p>
 <p>7.5. Antes de suspender as entregas, o THE GROUP avisa a PATROCINADORA pelo e-mail do representante informado neste contrato.</p>
 
@@ -987,26 +995,26 @@ function montarPen(d){
   const cota=d.cota, pri=cota==='principal', ofi=cota==='oficial', apo=cota==='apoiador', M=v(d.marca), benef=d.membro_beneficiado&&!apo, X=!!d.empresa_exterior, moeda=moedaDe(d), vagas=vagasDe(d);
   const lista=xs=>xs.map((x,i)=>`(${'abcdefghi'[i]}) ${x}`).join('; ');
   const entrega=pri?lista([
-    `<b>The House:</b> at both editions of the year, The House is "presented by" ${M}; a large logo, alone, on the main backdrop; 3 (three) invitations per edition; the opening toast of the event (the moment glasses are raised), made by a representative of the brand, with no talk or presentation; presence of the brand in the event video; and, at each edition, the option to bring an experience to the house, at the SPONSOR's expense and subject to THE GROUP's approval`,
+    `<b>The Group House:</b> at both editions of the year, The Group House is "presented by" ${M}; a large logo, alone, on the main backdrop; 3 (three) invitations per edition; the opening toast of the event (the moment glasses are raised), made by a representative of the brand, with no talk or presentation; presence of the brand in the event video; and, at each edition, the option to bring an experience to the house, at the SPONSOR's expense and subject to THE GROUP's approval`,
     `<b>Monthly gatherings:</b> every gathering is "presented by" ${M}, on the invitation, on the materials and at the venue; brand presence with a kit, gift or table, approved by THE GROUP; and a representative of the SPONSOR at up to 3 (three) gatherings per year, chosen jointly`,
     `<b>The Group podcast:</b> a featured thank-you at the end of every episode published during the term, and presence of the brand in the clips`,
     `<b>App:</b> first place in the partners tab, with an exclusive benefit for members, offered by the SPONSOR and defined jointly`,
     `<b>Website:</b> large logo on the ogrupo.com.br home page and at the top of /parcerias, with a link to the SPONSOR's website`,
-    `<b>Instagram:</b> tagging in all content from gatherings and The House, and 6 (six) collab posts during the year, 2 (two) from The House and 4 (four) from gatherings`,
+    `<b>Instagram:</b> tagging in all content from gatherings and The Group House, and 6 (six) collab posts during the year, 2 (two) from The Group House and 4 (four) from gatherings`,
     vagas===1?`<b>1 (one) membership in the group</b> for a client of the SPONSOR, under clause 4`:`<b>${NUM_EN[vagas]} memberships in the group</b> for clients of the SPONSOR, under clause 4`,
     `<b>Report:</b> after each event, photos, reach and attendance in numbers and profile, without names; and every month, website visits and clicks on the brand link`,
     `<b>Alignment meeting</b> under clause 3.4`])
   :ofi?lista([
-    `<b>The House:</b> presence at both editions of the year; logo on the partners wall; 3 (three) invitations per edition; and, at each edition, the option to bring an experience to the house under the brand name (for example, "the poker is by" ${M}), at the SPONSOR's expense and subject to THE GROUP's approval`,
+    `<b>The Group House:</b> presence at both editions of the year; logo on the partners wall; 3 (three) invitations per edition; and, at each edition, the option to bring an experience to the house under the brand name (for example, "the poker is by" ${M}), at the SPONSOR's expense and subject to THE GROUP's approval`,
     `<b>Monthly gatherings:</b> brand presence at the gatherings with a gift, an item on the menu or a table, agreed with and approved by THE GROUP; and a representative of the SPONSOR at 1 (one) gathering per year, chosen jointly. The gatherings remain presented by the main partner`,
     `<b>The Group podcast:</b> a thank-you at the end, together with the other official partners, and presence of the brand in the clips`,
     `<b>App:</b> logo and benefit in the partners tab, below the main partner`,
     `<b>Website:</b> medium-sized logo at ogrupo.com.br/parcerias, with a link to the SPONSOR's website`,
-    `<b>Instagram:</b> tagging in content from The House and from the gatherings where the brand is present, and 1 (one) collab post during the year`,
-    `<b>Report:</b> after each The House and the gatherings where the brand is present`,
+    `<b>Instagram:</b> tagging in content from The Group House and from the gatherings where the brand is present, and 1 (one) collab post during the year`,
+    `<b>Report:</b> after each edition of The Group House and the gatherings where the brand is present`,
     `<b>Alignment meeting</b> under clause 3.4`])
   :lista([
-    `<b>At events:</b> for each gathering and The House, the parties agree whether the brand takes part with a product, such as custom cigars, a case of wine or a gift. THE GROUP decides what is given to members and what is displayed at the event. The supporter does not appear on the backdrop or in the podcast clips`,
+    `<b>At events:</b> for each gathering and The Group House, the parties agree whether the brand takes part with a product, such as custom cigars, a case of wine or a gift. THE GROUP decides what is given to members and what is displayed at the event. The supporter does not appear on the backdrop or in the podcast clips`,
     `<b>App:</b> benefit in the partners tab`,
     `<b>Website:</b> small logo at ogrupo.com.br/parcerias, with a link to the SPONSOR's website`,
     `<b>Instagram:</b> mention in a story of the event where the brand's product was present`]);
@@ -1025,7 +1033,7 @@ ${partes}
 <p>The parties enter into this contract, governed by the clauses below.</p>
 
 <h3>1. What The Group is</h3>
-<p>1.1. The Group is a private group, restricted to the minds behind the most profitable operations in the industry: those who scale info products, nutraceuticals, SaaS, apps and DTC brands. During the year, THE GROUP holds: (a) monthly regional gatherings, in formats such as dinner, lunch, cigars, karting or golf; (b) two editions per year of The House; (c) The Group podcast, with episodes and clips; (d) The Group app, with the partners tab, open to members only; (e) the ogrupo.com.br website, with the /parcerias page, which receives paid traffic every month; (f) Instagram content from every gathering and every The House.</p>
+<p>1.1. The Group is a private group, restricted to the minds behind the direct response businesses that scale, in info products, nutraceuticals, SaaS, apps and DTC brands. During the year, THE GROUP holds: (a) monthly regional gatherings, in formats such as dinner, lunch, cigars, karting or golf; (b) two editions per year of The Group House; (c) The Group podcast, with episodes and clips; (d) The Group app, with the partners tab, open to members only; (e) the ogrupo.com.br website, with the /parcerias page, which receives paid traffic every month${apo?'':'; (f) Instagram content from every gathering and every edition of The Group House'}.</p>
 <p>1.2. The SPONSOR purchases an annual sponsorship package to have its brand present in these channels, under this contract. The package does not give the SPONSOR membership in the group, access to the members' app or access to members' data.</p>
 
 <h3>2. The package purchased</h3>
@@ -1033,19 +1041,19 @@ ${partes}
 <p>2.2. ${pri?'<b>Exclusivity.</b> During the term, no other company from the segment in clause 2.1 joins any sponsorship level of THE GROUP. The main partner package has a single spot.'
  :ofi?'<b>Exclusivity.</b> During the term, THE GROUP does not sign another official partner in the segment in clause 2.1. The official partner package has up to 4 (four) spots, one per segment.'
  :'The supporter package has up to 6 (six) spots and no segment exclusivity, except for the main partner\'s segment, which no supporter may occupy.'}</p>
-<p>2.3. THE GROUP may change dates, cities, formats and names of the gatherings, The House and the podcast during the year, notifying the SPONSOR in advance. THE GROUP undertakes to hold, during the term, at least one gathering per month and two editions of The House.</p>
+<p>2.3. THE GROUP may change dates, cities, formats and names of the gatherings, The Group House and the podcast during the year, notifying the SPONSOR in advance. THE GROUP undertakes to hold, during the term, at least one gathering per month and two editions of The Group House.</p>
 
 <h3>3. What the sponsor receives</h3>
 <p>3.1. During the term, the SPONSOR receives: ${entrega}.</p>
-<p>3.2. ${apo?'Clause not applicable to this package.':'<b>Invitations and representatives.</b> The names of The House guests and of the representative at the gatherings are given to THE GROUP in advance. THE GROUP may decline a name, and the SPONSOR may then indicate another person. The invitation gives access to the edition of The House, with the food and drinks served at the event. At the monthly gatherings, the representative\'s meal is paid by THE GROUP. Travel and accommodation of guests and representatives are paid by the SPONSOR. An invitation not used at an edition is lost and does not carry over to the next edition.'}</p>
+<p>3.2. ${apo?'Clause not applicable to this package.':'<b>Invitations and representatives.</b> The names of The Group House guests and of the representative at the gatherings are given to THE GROUP in advance. THE GROUP may decline a name, and the SPONSOR may then indicate another person. The invitation gives access to the edition of The Group House, with the food and drinks served at the event. At the monthly gatherings, the representative\'s meal is paid by THE GROUP. Travel and accommodation of guests and representatives are paid by the SPONSOR. An invitation not used at an edition is lost and does not carry over to the next edition.'}</p>
 <p>3.3. <b>Products, gifts, activations and experiences.</b> Anything the SPONSOR brings to the events, such as products, gifts, kits, activations or experiences, is separate from the package fee, paid by the SPONSOR, and depends on THE GROUP's prior approval of what goes in, how and when.</p>
-<p>3.4. ${apo?'Clause not applicable to this package.':'<b>Alignment meeting.</b> At least once every 90 (ninety) days, the parties hold a meeting, in person or by video, and may schedule others before a gathering or an edition of The House. The meeting is used to define what the brand brings to the next events and for THE GROUP to present the numbers for the period: visibility, reach, event attendance, and visits and clicks from The Group to the brand link.'}</p>
+<p>3.4. ${apo?'Clause not applicable to this package.':'<b>Alignment meeting.</b> At least once every 90 (ninety) days, the parties hold a meeting, in person or by video, and may schedule others before a gathering or an edition of The Group House. The meeting is used to define what the brand brings to the next events and for THE GROUP to present the numbers for the period: visibility, reach, event attendance, and visits and clicks from The Group to the brand link.'}</p>
 <p>3.5. <b>Start of deliveries.</b> Deliveries start after THE GROUP confirms payment (clause 6.1). Events held before that are not part of the package.</p>
 
 ${pri?`<h3>4. Memberships in the group for the sponsor's clients</h3>
 ${vagas===1?`<p>4.1. The SPONSOR may nominate 1 (one) client of its company to join the group, within 90 (ninety) days from the start of the term (clause 6.1). After that period, the unused spot is lost. The nominee goes through THE GROUP's screening, which may decline the nomination without giving reasons. Within the period, the SPONSOR may nominate another person in place of someone who was declined.</p>`:`<p>4.1. The SPONSOR may nominate up to ${NUM_EN[vagas]} clients of its company to join the group, within 90 (ninety) days from the start of the term (clause 6.1). After that period, unused spots are lost. Each nominee goes through THE GROUP's screening, which may decline the nomination without giving reasons. Within the period, the SPONSOR may nominate another person in place of someone who was declined.</p>`}
 <p>4.2. Each approved nominee accepts their own The Group membership contract, as a spot paid by the SPONSOR, and follows all the group's rules like any other member. The value of these spots is already included in the package fee.</p>
-<p>4.3. The nominee has access to the group, the monthly gatherings and the editions of The House, without the all-inclusive package. At The House, the nominee does not pay the entry fee and has the food and drinks served at the event. Accommodation, travel and the nominee's own share at the monthly gatherings are paid by the nominee. Each nominee receives a press kit from the brand and from The Group on joining.</p>
+<p>4.3. The nominee has access to the group, the monthly gatherings and the editions of The Group House. At The Group House, the nominee does not pay the entry fee and has the food and drinks served at the event. Each nominee receives a press kit from the brand and from The Group on joining.</p>
 <p>4.4. The spots are valid while this contract is in force. When this contract ends, at the end of the term without renewal or earlier, THE GROUP notifies the nominees and offers each of them to remain in the group by paying for their own spot. Those who do not accept leave the group. The SPONSOR has no obligation regarding these spots after this contract ends.</p>
 <p>4.5. The SPONSOR does not receive the nominees' data or access to the group for having paid for the spots.</p>`:naoAplicaEn('4. Memberships in the group for the sponsor\'s clients')}
 
@@ -1058,7 +1066,7 @@ ${benef?`<h3>5. Benefit for a group member</h3>
 <p>6.1. <b>Term.</b> This contract is valid for 12 (twelve) months from the date THE GROUP confirms payment (or the first payment, when the fee is paid in agreed installments).</p>
 ${destP(`6.2. <b>Fee.</b> The package fee is <b>${valorP(+d.anual,moeda,'en')}</b> for the 12 (twelve) months. The fee covers the whole year and is not charged in monthly installments.`)}
 <p>6.3. <b>Payment methods.</b> Payment may be made by one of these methods: (a) Pix or bank transfer, in full or in agreed installments; (b) payment link, by credit card, in full or in installments, according to the platform's conditions; (c) cryptocurrency; (d) Payoneer; (e) LootRush.</p>
-<p>6.4. The payment method and conditions were agreed between the parties before this acceptance: ${v(MEIOS_EN[d.meio]||'')}, ${v(d.condicoes)}.</p>
+<p>6.4. The payment method and conditions were agreed between the parties before this acceptance: ${v(MEIOS_EN[d.meio]||'')}, ${v(condEn(d.condicoes))}.</p>
 <p>6.5. For installments through the payment link, the installments are charged by the platform to the SPONSOR's card. Interest and charges for installments, if any, are paid by the SPONSOR.</p>
 <p>6.6. ${moeda==='USD'?'For payments in cryptocurrency or in a currency other than the US dollar, the exchange rate on the payment date applies, and the amount received by THE GROUP must correspond to the amount in US dollars in clause 6.2.':'For payments in cryptocurrency or in foreign currency, the exchange rate on the payment date applies, and the amount received by THE GROUP must correspond to the amount in Brazilian reais in clause 6.2.'}</p>
 <p>6.7. ${X?`THE GROUP issues the tax document for the amount received (service invoice or nota fiscal), in the SPONSOR's name, sent to the e-mail ${v(d.emailnf)}.`:`THE GROUP issues a service invoice (nota fiscal) for the amount received, in the SPONSOR's name, sent to the e-mail ${v(d.emailnf)}.`}</p>
@@ -1066,7 +1074,7 @@ ${destP(`6.2. <b>Fee.</b> The package fee is <b>${valorP(+d.anual,moeda,'en')}</
 <h3>7. Late payment</h3>
 <p>7.1. This clause applies only when payment is made in installments agreed directly with THE GROUP (clause 6.3, a).</p>
 <p>7.2. If an agreed installment is not paid on the date, the overdue amount bears a 2% (two percent) fine and interest of 1% (one percent) per month.</p>
-<p>7.3. After 15 (fifteen) days of delay, deliveries are suspended until payment, and the suspension does not stop the term from running. To take part in an edition of The House, the SPONSOR must have paid the overdue installments before the event.</p>
+<p>7.3. After 15 (fifteen) days of delay, deliveries are suspended until payment, and the suspension does not stop the term from running. To take part in an edition of The Group House, the SPONSOR must have paid the overdue installments before the event.</p>
 <p>7.4. After 60 (sixty) days of delay, THE GROUP may terminate the contract, collect the outstanding amounts and reopen the spot to another brand.</p>
 <p>7.5. Before suspending deliveries, THE GROUP notifies the SPONSOR at the representative's e-mail given in this contract.</p>
 
@@ -1113,7 +1121,7 @@ function resumoP(){
   const E=en(), m=meioP(C.meio);
   return E?`
     <div><div class="k">Package</div><div class="v">${esc(COTA_EN[C.cota]||'')}</div><div class="s">Segment ${esc(segTxt(C.segmento))}</div></div>
-    <div><div class="k">Fee</div><div class="v">${dinheiro(+C.anual,moedaDe(),'en')}</div><div class="s">For the year · ${esc(m.replace(/^./,x=>x.toUpperCase()))}: ${esc(C.condicoes||'')}</div></div>
+    <div><div class="k">Fee</div><div class="v">${dinheiro(+C.anual,moedaDe(),'en')}</div><div class="s">For the year · ${esc(m.replace(/^./,x=>x.toUpperCase()))}: ${esc(condEn(C.condicoes))}</div></div>
     <div><div class="k">Term</div><div class="v">12 months</div><div class="s">From payment confirmation. Deliveries start then</div></div>
     <div><div class="k">Rules</div><div class="v">No pitching</div><div class="s">No access to members' data, no refund on exit, renewal only with confirmation</div></div>`:`
     <div><div class="k">Cota</div><div class="v">${esc(COTA_NOME[C.cota]||'')}</div><div class="s">Segmento ${esc(C.segmento||'')}</div></div>
@@ -1206,8 +1214,7 @@ function textosMembroC(){
   $('#contrato').previousElementSibling.textContent=tc('Termos','Terms');
   if(!lido) $('#readHint').textContent=tc('Role até o fim para liberar o aceite.','Scroll to the end to unlock acceptance.'); else $('#readHint').textContent=tc('Termos lidos até o fim.',"You've read the terms to the end.");
   const ic=$('#imgCard'); ic.querySelector('h2').textContent=tc('Uso de imagem','Use of image');
-  const qs=ic.querySelectorAll('p'); qs[0].textContent=tc('Você autoriza o uso da sua imagem captada nos encontros e no podcast para divulgação do The Group?','Do you authorize the use of your image captured at meetups and on the podcast to promote The Group?');
-  qs[1].textContent=tc('Você autoriza o The Group a anunciar a sua chegada ao grupo nas redes sociais, como convidado?','Do you authorize The Group to announce your arrival in the group on social media, as a guest?');
+  ic.querySelector('p').textContent=tc('Você autoriza o uso da sua imagem captada nos encontros para divulgação do The Group?','Do you authorize the use of your image captured at meetups to promote The Group?');
   ic.querySelectorAll('.seg label').forEach(l=>{ const v=l.querySelector('input').value; l.lastChild.textContent=' '+(v==='Sim'?tc('Sim, autorizo','Yes, I authorize it'):tc('Não autorizo',"I don't authorize it")); });
   $('#confT').textContent=tc('Confirmação','Confirmation');
   $('#codTxt').firstChild.textContent=tc('Para confirmar que é você, mandamos um código de 6 dígitos para o seu e-mail ',"To confirm it's you, we'll send a 6-digit code to your email ");
@@ -1225,14 +1232,14 @@ function montarC(d){
 
 <h3>1. O convite</h3>
 <p>1.1. O CONVIDADO foi convidado por ${v(d.convidado_por_nome)}, membro do The Group, e aprovado pela curadoria do THE GROUP para passar 3 (três) meses no grupo.</p>
-<p>1.2. O convite é gratuito. O CONVIDADO não paga nada para participar e não se torna membro por aceitar estes termos.</p>
+<p>1.2. O convite é gratuito, e o CONVIDADO não se torna membro por aceitar estes termos.</p>
 
 <h3>2. O que o convite inclui</h3>
-<p>2.1. Durante os 3 meses, o CONVIDADO tem acesso a: (a) o grupo no aplicativo do The Group; (b) até 3 (três) encontros mensais na sua região, um por mês, com local, data e formato definidos pelo THE GROUP.</p>
+<p>2.1. Durante os 3 meses, o CONVIDADO tem acesso a: (a) o grupo no aplicativo do The Group, com os subgrupos e a The Particle, a inteligência artificial do grupo; (b) até 3 (três) encontros mensais na sua região, um por mês, com local, data e formato definidos pelo THE GROUP.</p>
 <p>2.2. Nos encontros, o CONVIDADO paga a própria parte, quando houver custo, e o seu deslocamento.</p>
 
 <h3>3. O que fica só para os membros</h3>
-<p>3.1. O convite não inclui a The House, o tudo incluso dos membros, a hospedagem, o podcast, a divulgação do The Group nem o acompanhamento individual do Kayoan.</p>
+<p>3.1. A The Group House e os eventos com ingresso são para membros: o CONVIDADO não participa deles, nem pagando. O convite também não inclui o podcast nem o acompanhamento individual do Kayoan.</p>
 
 <h3>4. A parte do convidado</h3>
 <p>4.1. Em troca do convite, o CONVIDADO se compromete a contribuir com o grupo: se apresentar, compartilhar a sua visão de mercado e participar das conversas.</p>
@@ -1257,11 +1264,10 @@ function montarC(d){
 <p>7.3. O descumprimento destas regras leva primeiro a um aviso. Em falta grave, o convite é encerrado na hora.</p>
 <p>7.4. O CONVIDADO sabe que o membro que o convidou responde por ele dentro do grupo.</p>
 
-<h3>8. Imagem e anúncio</h3>
+<h3>8. Uso de imagem</h3>
 <p>8.1. O THE GROUP só usa a imagem, o nome e a voz do CONVIDADO com a autorização marcada no momento do aceite destes termos.</p>
 <p>8.2. O CONVIDADO autoriza ou não o uso da sua imagem captada nos encontros para divulgação do The Group, sem custo, conforme marcado no aceite.</p>
-<p>8.3. O CONVIDADO autoriza ou não o THE GROUP a anunciar a sua chegada ao grupo nas redes sociais, como convidado, conforme marcado no aceite.</p>
-<p>8.4. As autorizações podem ser retiradas a qualquer momento por e-mail e valem para novos conteúdos.</p>
+<p>8.3. A autorização pode ser retirada a qualquer momento por e-mail, e a retirada vale para novos conteúdos.</p>
 
 <h3>9. O que o The Group não promete</h3>
 <p>9.1. O convite dá acesso e convivência. O THE GROUP não promete resultado, clientes, negócios nem entrada como membro.</p>
@@ -1281,7 +1287,7 @@ function montarC(d){
 <p>O CONVIDADO declara que leu estes termos e concorda com eles.</p>`};
 }
 function montarCen(d){
-  const fim=fimConv(d.inicio), de=x=>v(x&&dtEn(x));
+  const fim=fimConv(d.inicio), de=x=>v(x&&dtEn(x)), velho=antes12();
   return {html:`
 <p class="trad"><b>Translation for reading only.</b> The terms that are accepted and bind the parties are the Portuguese version, which you can read by switching to PT at the top of the page. In case of any difference between the two, the Portuguese version prevails.</p>
 <h3 class="t">The Group Guest Participation Terms</h3>
@@ -1291,14 +1297,14 @@ function montarCen(d){
 
 <h3>1. The invitation</h3>
 <p>1.1. The GUEST was invited by ${v(d.convidado_por_nome)}, a member of The Group, and approved by THE GROUP's curation team to spend 3 (three) months in the group.</p>
-<p>1.2. The invitation is free. The GUEST pays nothing to take part and does not become a member by accepting these terms.</p>
+<p>1.2. ${velho?`The invitation is free. The GUEST pays nothing to take part and does not become a member by accepting these terms.`:`The invitation is free, and the GUEST does not become a member by accepting these terms.`}</p>
 
 <h3>2. What the invitation includes</h3>
-<p>2.1. During the 3 months, the GUEST has access to: (a) the group in The Group's app; (b) up to 3 (three) monthly meetups in their area, one a month, with the place, date and format set by THE GROUP.</p>
+<p>2.1. During the 3 months, the GUEST has access to: (a) the group in The Group's app${velho?``:`, with the subgroups and The Particle, the group's artificial intelligence`}; (b) up to 3 (three) monthly meetups in their area, one a month, with the place, date and format set by THE GROUP.</p>
 <p>2.2. At meetups, the GUEST pays their own share, when there is a cost, and their own travel.</p>
 
 <h3>3. What is for members only</h3>
-<p>3.1. The invitation does not include The House, the members' all-inclusive package, accommodation, the podcast, promotion by The Group or Kayoan's one-on-one check-ins.</p>
+${antes12()?`<p>3.1. The invitation does not include The House, the members' all-inclusive package, accommodation, the podcast, promotion by The Group or Kayoan's one-on-one check-ins.</p>`:`<p>3.1. The Group House and ticketed events are for members: the GUEST does not take part in them, not even by paying. The invitation also does not include the podcast or Kayoan's one-on-one check-ins.</p>`}
 
 <h3>4. The guest's part</h3>
 <p>4.1. In return for the invitation, the GUEST agrees to contribute to the group: introduce themselves, share their view of the market and take part in the conversations.</p>
@@ -1323,11 +1329,11 @@ function montarCen(d){
 <p>7.3. Breaking these rules first leads to a warning. In case of serious misconduct, the invitation ends immediately.</p>
 <p>7.4. The GUEST is aware that the member who invited them vouches for them inside the group.</p>
 
-<h3>8. Image and announcement</h3>
+<h3>8. ${velho?`Image and announcement`:`Use of image`}</h3>
 <p>8.1. THE GROUP only uses the GUEST's image, name and voice with the authorization selected when accepting these terms.</p>
 <p>8.2. The GUEST authorizes, or does not authorize, the free use of their image captured at meetups to promote The Group, as selected on acceptance.</p>
-<p>8.3. The GUEST authorizes, or does not authorize, THE GROUP to announce their arrival in the group on social media, as a guest, as selected on acceptance.</p>
-<p>8.4. These authorizations may be withdrawn at any time by email and apply to new content.</p>
+${velho?`<p>8.3. The GUEST authorizes, or does not authorize, THE GROUP to announce their arrival in the group on social media, as a guest, as selected on acceptance.</p>
+<p>8.4. These authorizations may be withdrawn at any time by email and apply to new content.</p>`:`<p>8.3. The authorization may be withdrawn at any time by email, and the withdrawal applies to new content.</p>`}
 
 <h3>9. What The Group does not promise</h3>
 <p>9.1. The invitation provides access and time together. THE GROUP does not promise results, clients, deals or membership.</p>
@@ -1350,13 +1356,13 @@ function resumoC(){
   if(enC()) return `
     <div><div class="k">Invited by</div><div class="v">${esc(C.convidado_por_nome||'')}</div><div class="s">Member of The Group</div></div>
     <div><div class="k">Period</div><div class="v">3 months</div><div class="s">From ${esc(dtEn(C.inicio))} to ${esc(dtEn(fimConv(C.inicio)))}. Ends automatically</div></div>
-    <div><div class="k">Includes</div><div class="v">Group and meetups</div><div class="s">The app and up to 3 regional meetups, one a month. The House is for members only</div></div>
-    <div><div class="k">Cost</div><div class="v">Free</div><div class="s">At meetups you pay your own share and your travel</div></div>`;
+    <div><div class="k">Includes</div><div class="v">Group and meetups</div><div class="s">${antes12()?'The app and up to':'The app, with the subgroups and The&nbsp;Particle, and up to'} 3 regional meetups, one a month. ${antes12()?'The House':'The Group House'} is for members only</div></div>
+    <div><div class="k">Cost</div><div class="v">Free</div><div class="s">${antes12()?'At meetups you pay your own share and your travel':'At meetups, you pay your own share when there is a cost, and your&nbsp;travel'}</div></div>`;
   return `
     <div><div class="k">Convidado por</div><div class="v">${esc(C.convidado_por_nome||'')}</div><div class="s">Membro do The Group</div></div>
     <div><div class="k">Período</div><div class="v">3 meses</div><div class="s">De ${esc(dt(C.inicio))} a ${esc(dt(fimConv(C.inicio)))}. Termina sozinho</div></div>
-    <div><div class="k">Inclui</div><div class="v">Grupo e encontros</div><div class="s">O app e até 3 encontros regionais, um por mês. A The House é só para membros</div></div>
-    <div><div class="k">Valor</div><div class="v">Gratuito</div><div class="s">Nos encontros você paga a sua parte e o deslocamento</div></div>`;
+    <div><div class="k">Inclui</div><div class="v">Grupo e encontros</div><div class="s">${antes12()?'O app e até':'O app, com os subgrupos e a The&nbsp;Particle, e até'} 3 encontros regionais, um por mês. A ${antes12()?'The House':'The Group House'} é só para membros</div></div>
+    <div><div class="k">Valor</div><div class="v">Gratuito</div><div class="s">${antes12()?'Nos encontros você paga a sua parte e o deslocamento':'Nos encontros, você paga a sua parte quando houver custo, e o&nbsp;deslocamento'}</div></div>`;
 }
 function caixasC(){
   const cx=enC()?[['inclui e prazo',"I understand what the invitation includes, what's <b>for members only</b>, and that it <b>ends automatically after 3 months</b>."],
@@ -1422,8 +1428,7 @@ function textosMembroM(){
   $('#aceHint').textContent=tc('Ao aceitar, registramos data, hora, IP, aparelho e uma cópia exata do texto. Depois é só baixar o PDF.','When you accept, we record the date, time, IP, device and an exact copy of the text, in Portuguese, which is the version that is accepted. Then you can download the PDF.');
 }
 function caixasM(c){
-  const R=esc(dinheiro(c.renov,moedaDe(),'en'));
-  const cx=[['renovacao',`I understand how <b>renewal</b> works.<small>After 12 months, I can renew for ${R}. It only renews if I confirm and make the agreed payment. Nothing is charged automatically.</small>`],
+  const cx=[['renovacao',`I understand how <b>renewal</b> works.<small>Before the 12 months are up, The Group talks to me about renewing. It only renews if I confirm and make the agreed payment. Nothing is charged automatically.</small>`],
     c.patro?['saida e atraso',"I understand the rule on <b>leaving</b> and the one on <b>sponsorship</b>.<small>This seat is paid for by the sponsor. I don't pay anything for it and I can leave whenever I want, with no penalty. If the sponsorship ends, I can keep my seat by paying for it or leave the group.</small>"]
       :['saida e atraso',"I understand the rule on <b>leaving</b> and the one on <b>late payment</b>.<small>I understand that, after the 7-day cooling-off period, there are no refunds, and what I agreed to pay is still owed. Late payments carry a 2% penalty and 1% interest per month.</small>"],
     ['sigilo e conduta','I agree to <b>strict confidentiality and the code of conduct</b>.<small>No pitching, no screenshots, no recordings. Breaking confidentiality means removal.</small>'],
@@ -1434,14 +1439,14 @@ function caixasM(c){
 function resumoM(c){
   const m=moedaDe();
   return `
-    <div><div class="k">Contract amount</div><div class="v">${dinheiro(c.anual,m,'en')}</div><div class="s">${c.patro?"Paid by the sponsor, as part of its package. You don't pay anything for this seat":c.meio?`${esc((MEIOS_EN[c.meio]||'').replace(/^./,x=>x.toUpperCase()))}: ${esc(c.condicoes)}`:'Terms agreed with The Group'}</div></div>
+    <div><div class="k">Contract amount</div><div class="v">${dinheiro(c.anual,m,'en')}</div><div class="s">${c.patro?"Paid by the sponsor, as part of its package. You don't pay anything for this seat":c.meio?`${esc((MEIOS_EN[c.meio]||'').replace(/^./,x=>x.toUpperCase()))}: ${esc(condEn(c.condicoes))}`:'Terms agreed with The Group'}</div></div>
     <div><div class="k">Term</div><div class="v">12 months</div><div class="s">${ehRenov()&&D.inicio?`${esc(dtEn(D.inicio))} to ${esc(dtEn(fimVig(D.inicio)))}`:c.patro?'From when your access is turned on, while the sponsorship is active':'From when payment is confirmed'}</div></div>
-    ${c.patro?`<div><div class="k">Meetups</div><div class="v">Not all-inclusive</div><div class="s">At The House you don't pay for entry. Lodging, travel and your share of the monthly meetups are on you</div></div>`:ehRenov()?`<div><div class="k">Meetups</div><div class="v">You pay your share</div><div class="s">At each monthly meetup, and The House ticket is announced before each edition</div></div>`:`<div><div class="k">First year</div><div class="v">All-inclusive</div><div class="s">The House with lodging, and meals at the monthly meetups. Your flight is on you</div></div>`}
-    <div><div class="k">Renewal</div><div class="v">${dinheiro(c.renov,m,'en')}</div><div class="s">Only if you confirm and pay. Nothing is charged automatically</div></div>`;
+    ${antes12()?(c.patro?`<div><div class="k">Meetups</div><div class="v">Not all-inclusive</div><div class="s">At The House you don't pay for entry. Lodging, travel and your share of the monthly meetups are on you</div></div>`:ehRenov()?`<div><div class="k">Meetups</div><div class="v">You pay your share</div><div class="s">At each monthly meetup, and The House ticket is announced before each edition</div></div>`:`<div><div class="k">First year</div><div class="v">All-inclusive</div><div class="s">The House with lodging, and meals at the monthly meetups. Your flight is on you</div></div>`):c.patro?`<div><div class="k">Includes</div><div class="v">Group, app and meetups</div><div class="s">With the subgroups and The&nbsp;Particle. You don't pay for The&nbsp;Group&nbsp;House&nbsp;ticket</div></div>`:`<div><div class="k">Includes</div><div class="v">Group, app and meetups</div><div class="s">With the subgroups and The&nbsp;Particle. The&nbsp;Group&nbsp;House ticket is separate</div></div>`}
+    ${antes12()?`<div><div class="k">Renewal</div><div class="v">${dinheiro(c.renov,m,'en')}</div><div class="s">Only if you confirm and pay. Nothing is charged automatically</div></div>`:`<div><div class="k">Renewal</div><div class="v">After 12 months</div><div class="s">The&nbsp;Group talks to you before the end. Nothing is charged&nbsp;automatically</div></div>`}`;
 }
 function montarMen(d){
-  const anual=+d.anual||30000, renov=+d.renov||15000;
-  const fim=fimVig(d.inicio), pj=d.pagador!=='cpf', patro=d.pagador==='patrocinio', ren=d.tipo==='renovacao', M=moedaDe(d);
+  const anual=+d.anual||12000, renov=+d.renov||12000;
+  const fim=fimVig(d.inicio), pj=d.pagador!=='cpf', patro=d.pagador==='patrocinio', ren=d.tipo==='renovacao', M=moedaDe(d), velho=antes12();
   const V=n=>valorP(n,M,'en');
   return {anual,renov,fim,pj,patro,meio:d.meio,condicoes:d.condicoes,html:`
 <p class="trad"><b>Translation for reading only. The Portuguese version prevails.</b> The contract that is accepted and binds the parties is the Portuguese version, which you can read by switching to PT at the top of the page.</p>
@@ -1455,14 +1460,14 @@ ${pj&&d.estrangeiro&&d.pagador==='cnpj'?`<p>${v(d.rs)}, a company incorporated a
 <p>The parties enter into this contract, governed by the clauses below.</p>
 
 <h3>1. What The Group is</h3>
-<p>1.1. The Group is a private, restricted group for fellowship, connection and exchange among founders and operators who scale info products, nutraceuticals, SaaS and apps.</p>
-${ren?`<p>1.2. The MEMBER is already part of the group. This contract renews their membership for another 12 (twelve) months, under the current model, and replaces the terms under which they joined from the start of the term (clause 4.1).</p>`:`<p>1.2. Admission to the group depends on THE GROUP's curation. Approval in curation comes before this contract, and payment is the last step of admission.</p>`}
-<p>1.3. The MEMBER declares that they run or have run their own business in info products, nutraceuticals, SaaS or apps, and that they do not take part in the group in order to sell products or services to other members.</p>
+<p>1.1. The Group is a private, restricted group for fellowship, connection and exchange among founders and operators who scale info products, nutraceuticals, ${velho?`SaaS and apps`:`SaaS, apps and DTC brands`}.</p>
+${ren?`<p>1.2. The MEMBER is already part of the group. This contract renews their membership for another 12 (twelve) months, under the current model, and replaces the terms under which they joined from the start of the term (clause 4.1).</p>`:`<p>1.2. Admission to the group depends on THE GROUP's curation. Approval in curation comes before this contract${patro&&!velho?'.':', and payment is the last step of admission.'}</p>`}
+<p>1.3. The MEMBER declares that they run or have run their own business in info products, nutraceuticals, ${velho?`SaaS or apps`:`SaaS, apps or DTC brands`}, and that they do not take part in the group in order to sell products or services to other members.</p>
 
 <h3>2. What the member receives</h3>
-<p>2.1. During the term, the MEMBER has access to: (a) the group in The Group's own app, with the main group and the city subgroups; (b) the monthly regional meetups, in formats such as dinner, lunch, cigars, karting or golf, with venue, date and format set by THE GROUP; (c) the editions of The House held during the term (currently, two per year); (d) The Group's podcast, with the possibility of taking part as a guest, at the discretion of curation; (e) individual follow-up: a light check-in every 30 (thirty) days and a follow-up conversation every 90 (ninety) days; (f) invitations to events of partner companies, when available.</p>
-${patro?`<p>2.2. <b>In-person meetups.</b> This seat is not all-inclusive. At The House, the MEMBER does not pay for entry and has the food and drinks served at the event. Lodging, travel and the MEMBER's own share of the monthly meetups are paid by the MEMBER.</p>`:ren?`<p>2.2. <b>In-person meetups.</b> The MEMBER pays their own share at each monthly meetup and The House ticket, which is announced before each edition. <b>Flights, travel and lodging are paid by the MEMBER.</b></p>`:`<p>2.2. <b>First year all-inclusive.</b> In the first year of the contract, in-person meetups are offered on an all-inclusive basis: at The House, ticket, lodging, food and drinks; at the monthly meetups, the meal and drinks of the meetup. <b>Flights, travel and lodging for the monthly meetups are paid by the MEMBER.</b> The all-inclusive benefit applies while the MEMBER's payments are up to date.</p>`}
-<p>2.3. Dates, cities, formats and the names of the meetups and the podcast may change over the year. THE GROUP undertakes to hold, during the term, at least one meetup per month and two editions of The House per year, notifying the MEMBER in advance.</p>
+<p>2.1. During the term, the MEMBER has access to: ${velho?`(a) the group in The Group's own app, with the main group and the city subgroups; (b) the monthly regional meetups, in formats such as dinner, lunch, cigars, karting or golf, with venue, date and format set by THE GROUP; (c) the editions of The House held during the term (currently, two per year); (d) The Group's podcast, with the possibility of taking part as a guest, at the discretion of curation; (e) individual follow-up: a light check-in every 30 (thirty) days and a follow-up conversation every 90 (ninety) days; (f) invitations to events of partner companies, when available.`:`(a) the group in The Group's own app, with the main group and the subgroups; (b) The Particle, the group's artificial intelligence, inside the app; (c) the monthly regional meetups, in formats such as dinner, lunch, cigars, karting or golf, with venue, date and format set by THE GROUP; (d) participation in the editions of The Group House held during the term (currently, two per year), under the terms of clause 2.2; (e) The Group's podcast, with the possibility of taking part as a guest, at the discretion of curation; (f) individual follow-up: a conversation every 90 (ninety) days; (g) invitations to events of partner companies, when available.`}</p>
+${velho?(patro?`<p>2.2. <b>In-person meetups.</b> This seat is not all-inclusive. At The House, the MEMBER does not pay for entry and has the food and drinks served at the event. Lodging, travel and the MEMBER's own share of the monthly meetups are paid by the MEMBER.</p>`:ren?`<p>2.2. <b>In-person meetups.</b> The MEMBER pays their own share at each monthly meetup and The House ticket, which is announced before each edition. <b>Flights, travel and lodging are paid by the MEMBER.</b></p>`:`<p>2.2. <b>First year all-inclusive.</b> In the first year of the contract, in-person meetups are offered on an all-inclusive basis: at The House, ticket, lodging, food and drinks; at the monthly meetups, the meal and drinks of the meetup. <b>Flights, travel and lodging for the monthly meetups are paid by the MEMBER.</b> The all-inclusive benefit applies while the MEMBER's payments are up to date.</p>`):patro?`<p>2.2. <b>The Group House.</b> The MEMBER does not pay for the ticket, which includes the food and drinks served at the event.</p>`:`<p>2.2. <b>The Group House.</b> The ticket is paid separately and includes the food and drinks served at the event. The price is announced before each edition. At the monthly meetups, when there is a cost, the MEMBER pays their own share and is told in advance.</p>`}
+<p>2.3. Dates, cities, formats and the names of the meetups and the podcast may change over the year. THE GROUP undertakes to hold, during the term, at least one meetup per month and two editions of ${velho?'The House':'The Group House'} per year, notifying the MEMBER in advance.</p>
 <p>2.4. <b>Member invitation.</b> THE GROUP may offer the MEMBER, as a benefit of the group and not as a right under this contract, the possibility of inviting someone from the industry to spend a period in the group. The rules for this invitation (number, period, curation and guest terms) are set by THE GROUP and may change at any time. Whoever invites is responsible for the guest within the group. If the guest breaks confidentiality or the rules of conduct, the MEMBER loses the right to invite.</p>
 
 <h3>3. What The Group does not promise</h3>
@@ -1479,7 +1484,7 @@ ${patro?`<p>5.2. This seat is paid for by the PAYING PARTY, which is a sponsor o
 <p>5.3. This contract does not generate its own charge or invoice. The invoice is issued only once, in the name of the PAYING PARTY, for the amount of the sponsorship contract.</p>
 <p>5.4. The seat is valid while the PAYING PARTY's sponsorship contract is active, within the term in clause 4.1. If the sponsorship ends earlier, THE GROUP notifies the MEMBER and offers them the option to stay in the group by paying for their own seat. If the MEMBER does not accept, they leave the group, with no penalty and no debt.</p>
 <p>5.5. The PAYING PARTY does not receive the MEMBER's data or access to the group by paying for the seat. The MEMBER follows all the rules of the group like any other member.</p>`:`<p>5.2. Payment may be made by one of these methods: (a) Pix or bank transfer, in full or in agreed installments; (b) payment link, by credit card, in full or in installments, under the platform's terms; (c) cryptocurrency; (d) Payoneer; (e) LootRush.</p>
-<p>5.3. The payment method and terms were agreed between the parties before this acceptance: ${v(MEIOS_EN[d.meio]||'')}, ${v(d.condicoes)}.</p>
+<p>5.3. The payment method and terms were agreed between the parties before this acceptance: ${v(MEIOS_EN[d.meio]||'')}, ${v(condEn(d.condicoes))}.</p>
 <p>5.4. For installments through the payment link, the installments are charged by the platform to the MEMBER's card. Any interest and charges for the installments are paid by the MEMBER.</p>
 <p>5.5. ${M==='USD'?'For payments in cryptocurrency or in a currency other than the US dollar, the exchange rate on the day of payment applies, and the amount received by THE GROUP must correspond to the amount in US dollars in clause 5.1.':'For payments in cryptocurrency or in a foreign currency, the exchange rate on the day of payment applies, and the amount received by THE GROUP must correspond to the amount in Brazilian reais in clause 5.1.'}</p>
 <p>5.6. THE GROUP issues a service invoice (nota fiscal) for the amount received, in the name ${pj?'of the PAYING PARTY, sent to the email '+v(d.emailnf):'of the MEMBER, sent to the email '+v(d.email)}.</p>`}
@@ -1528,11 +1533,14 @@ ${patro?`<p>10.1. <b>Right of withdrawal.</b> The MEMBER may withdraw from this 
 
 <div class="dest">
 <h3 style="margin-top:0">11. Renewal</h3>
-<p>11.1. At the end of the 12 (twelve) months, the MEMBER may renew for another 12 (twelve) months, for <b>${V(renov)}</b>, ${patro?'paid by the MEMBER themselves, by one of the methods accepted by THE GROUP':'paid by one of the methods in clause 5.2'}.</p>
+${velho?`<p>11.1. At the end of the 12 (twelve) months, the MEMBER may renew for another 12 (twelve) months, for <b>${V(renov)}</b>, ${patro?'paid by the MEMBER themselves, by one of the methods accepted by THE GROUP':'paid by one of the methods in clause 5.2'}.</p>
 <p>11.2. At least 60 (sixty) days before the end of the term, THE GROUP sends the MEMBER a summary of their year in the group and the renewal terms.</p>
 <p>11.3. <b>Renewal only takes effect if the MEMBER confirms and makes the agreed payment.</b> Nothing is charged automatically. Members who do not confirm by the end of the term leave the group when the contract ends, with no penalty and no debt.</p>
 <p>11.4. On renewal, in-person meetups are not all-inclusive: the MEMBER pays their own share at each meetup and The House ticket, which is announced before each edition.</p>
-<p style="margin:0">11.5. All other clauses of this contract remain in force on renewal.</p>
+<p style="margin:0">11.5. All other clauses of this contract remain in force on renewal.</p>`:`<p>11.1. At the end of the 12 (twelve) months, the parties may renew this contract for another 12 (twelve) months. Before the end of the term, THE GROUP contacts the MEMBER to discuss the renewal and agree on the terms.${patro?' The renewal is paid by the MEMBER themselves.':''}</p>
+<p>11.2. <b>Renewal only takes effect if the MEMBER confirms and makes the agreed payment.</b> Nothing is charged automatically. Members who do not confirm by the end of the term leave the group when the contract ends, with no penalty and no debt.</p>
+${patro?`<p>11.3. On renewal, the MEMBER starts paying for The Group House ticket, with the price announced before each edition.</p>
+`:''}<p style="margin:0">${patro?'11.4':'11.3'}. All other clauses of this contract remain in force on renewal.</p>`}
 </div>
 
 <h3>12. Use of image</h3>
@@ -1562,8 +1570,8 @@ function resumo(c){
   return `
     <div><div class="k">Valor do contrato</div><div class="v">${dinheiro(c.anual,moedaDe(),'pt')}</div><div class="s">${c.patro?'Pago pelo patrocinador, dentro da cota dele. Você não paga nada por esta vaga':c.meio?`${esc(meioTxt(c.meio).replace(/^./,x=>x.toUpperCase()))}: ${esc(c.condicoes)}`:'Condições combinadas com o The Group'}</div></div>
     <div><div class="k">Vigência</div><div class="v">12 meses</div><div class="s">${ehRenov()&&D.inicio?`${esc(dt(D.inicio))} a ${esc(dt(fimVig(D.inicio)))}`:c.patro?'A partir da liberação do seu acesso, enquanto o patrocínio estiver ativo':'A partir da confirmação do pagamento'}</div></div>
-    ${c.patro?`<div><div class="k">Encontros</div><div class="v">Sem tudo incluso</div><div class="s">Na The House você não paga a entrada. Hospedagem, deslocamento e a sua parte nos encontros mensais ficam com você</div></div>`:ehRenov()?`<div><div class="k">Encontros</div><div class="v">Você paga a sua parte</div><div class="s">Em cada encontro mensal, e o ingresso da The House é informado antes de cada edição</div></div>`:`<div><div class="k">Primeiro ano</div><div class="v">Tudo incluso</div><div class="s">The House com hospedagem e refeição nos encontros mensais. A passagem fica com você</div></div>`}
-    <div><div class="k">Renovação</div><div class="v">${dinheiro(c.renov,moedaDe(),'pt')}</div><div class="s">Só se você confirmar e pagar. Nada é cobrado sozinho</div></div>`;
+    ${antes12()?(c.patro?`<div><div class="k">Encontros</div><div class="v">Sem tudo incluso</div><div class="s">Na The House você não paga a entrada. Hospedagem, deslocamento e a sua parte nos encontros mensais ficam com você</div></div>`:ehRenov()?`<div><div class="k">Encontros</div><div class="v">Você paga a sua parte</div><div class="s">Em cada encontro mensal, e o ingresso da The House é informado antes de cada edição</div></div>`:`<div><div class="k">Primeiro ano</div><div class="v">Tudo incluso</div><div class="s">The House com hospedagem e refeição nos encontros mensais. A passagem fica com você</div></div>`):c.patro?`<div><div class="k">Inclui</div><div class="v">Grupo, app e encontros</div><div class="s">Com os subgrupos e a The&nbsp;Particle. Na The&nbsp;Group&nbsp;House, você não paga o&nbsp;ingresso</div></div>`:`<div><div class="k">Inclui</div><div class="v">Grupo, app e encontros</div><div class="s">Com os subgrupos e a The&nbsp;Particle. Na The&nbsp;Group&nbsp;House, o ingresso é à&nbsp;parte</div></div>`}
+    ${antes12()?`<div><div class="k">Renovação</div><div class="v">${dinheiro(c.renov,moedaDe(),'pt')}</div><div class="s">Só se você confirmar e pagar. Nada é cobrado sozinho</div></div>`:`<div><div class="k">Renovação</div><div class="v">Depois de 12 meses</div><div class="s">O The&nbsp;Group fala com você antes do fim. Nada é cobrado&nbsp;sozinho</div></div>`}`;
 }
 function registroHtml(r,enReg=false){
   const quando=new Date(r.aceito_em);
@@ -1576,7 +1584,7 @@ function registroHtml(r,enReg=false){
     <div><span>IP</span>${esc(r.aceite?.ip||'')}</div>
     <div><span>Device</span>${esc((r.aceite?.user_agent||'').slice(0,140))}</div>
     <div><span>Use of image</span>${r.aceite?.imagem==='Sim'?'authorized':'not authorized'}</div>
-    <div><span>Arrival announcement</span>${r.aceite?.anuncio==='Sim'?'authorized':'not authorized'}</div>
+${antes12()?`    <div><span>Arrival announcement</span>${r.aceite?.anuncio==='Sim'?'authorized':'not authorized'}</div>`:''}
     <div><span>Highlighted clauses</span>what the invitation includes and its term, confidentiality and conduct, the guest's part: confirmed one by one</div>
     <div><span>Text fingerprint (SHA-256)</span>${esc(r.sha256)}</div>
     <div><span>Version accepted</span>Portuguese (the PDF has the accepted text)</div>`;
@@ -1589,7 +1597,7 @@ function registroHtml(r,enReg=false){
     <div><span>IP</span>${esc(r.aceite?.ip||'')}</div>
     <div><span>Aparelho</span>${esc((r.aceite?.user_agent||'').slice(0,140))}</div>
     <div><span>Uso de imagem</span>${r.aceite?.imagem==='Sim'?'autorizado':'não autorizado'}</div>
-    <div><span>Anúncio da chegada</span>${r.aceite?.anuncio==='Sim'?'autorizado':'não autorizado'}</div>
+${antes12()?`    <div><span>Anúncio da chegada</span>${r.aceite?.anuncio==='Sim'?'autorizado':'não autorizado'}</div>`:''}
     <div><span>Cláusulas em destaque</span>o que o convite inclui e o prazo, sigilo e conduta, a parte do convidado: confirmadas uma a uma</div>
     <div><span>Impressão digital do texto (SHA-256)</span>${esc(r.sha256)}</div>`;
   if(patro()&&enReg) return `
@@ -1670,11 +1678,10 @@ function renderContrato(manter=false){
   $('#saud').textContent=CV?tc(`${(D.nome||'').split(' ')[0]}, estes são os seus termos de convidado.`,`${(D.nome||'').split(' ')[0]}, these are your guest terms.`):P?tp('saud')(C.nome):tc(`${(D.nome||'').split(' ')[0]}, este é o seu contrato.`,`${(D.nome||'').split(' ')[0]}, this is your contract.`);
   $('#contrato').innerHTML=(C.status==='aceito'||C.status==='pago')&&C.html&&!(P&&en())&&!(CV&&enC())&&!enM()?limpo(C.html):c.html;
   $('#sum').innerHTML=CV?resumoC():P?resumoP():enM()?resumoM(c):resumo(c);
-  $('#anuBox').classList.toggle('hide',!CV);
   if(CV){ const marcados=$$('.ck').filter(x=>x.checked).map(x=>x.value); $('#caixasCard').innerHTML=caixasC(); $$('.ck').forEach(x=>x.checked=marcados.includes(x.value)); textosMembroC(); }
   else if(P){ const marcados=$$('.ck').filter(x=>x.checked).map(x=>x.value); $('#caixasCard').innerHTML=caixasP(); $$('.ck').forEach(x=>x.checked=marcados.includes(x.value)); $('#imgCard').classList.add('hide'); textosMembroP(); }
   else { const marcados=$$('.ck').filter(x=>x.checked).map(x=>x.value); $('#caixasCard').innerHTML=enM()?caixasM(c):CAIXAS_PT; $$('.ck').forEach(x=>x.checked=marcados.includes(x.value)); textosMembroM();
-    if(!enM()){ $$('.vRenov').forEach(e=>e.textContent=dinheiro(c.renov,moedaDe(),'pt')); const sa=document.querySelector('.ck[value="saida e atraso"]'); if(sa&&c.patro) sa.nextElementSibling.innerHTML='Entendi a regra de <b>saída</b> e a do <b>patrocínio</b>.<small>Esta vaga é paga pelo patrocinador. Eu não pago nada por ela e posso sair quando quiser, sem multa. Se o patrocínio acabar, posso continuar pagando a minha vaga ou deixar o grupo.</small>'; } }
+    if(!enM()){ const sa=document.querySelector('.ck[value="saida e atraso"]'); if(sa&&c.patro) sa.nextElementSibling.innerHTML='Entendi a regra de <b>saída</b> e a do <b>patrocínio</b>.<small>Esta vaga é paga pelo patrocinador. Eu não pago nada por ela e posso sair quando quiser, sem multa. Se o patrocínio acabar, posso continuar pagando a minha vaga ou deixar o grupo.</small>'; } }
   $('#emailMask').textContent=(P?D.rep_email:D.email)||'';
   $('#corrigir').classList.toggle('hide',!(C.modo==='membro'&&C.status==='preenchido'));
   if(C.status==='aceito'||C.status==='pago'){ mostraFeito({aceito_em:C.aceito_em,sha256:C.sha256,aceite:C.aceite}); lido=true; return; }
@@ -1754,7 +1761,7 @@ const ERRO_C_EN={'Código incorreto.':'Incorrect code.','O código venceu. Peça
   'Este contrato não está pronto para aceite.':'These terms are not ready to be accepted.','Não foi possível concluir agora.':"We couldn't finish that right now."};
 const erroC=m=>enM()&&m==='Este contrato não está pronto para aceite.'?'This contract is not ready to be accepted.':(enC()||enM())&&ERRO_C_EN[m]?ERRO_C_EN[m]:m;
 function check(){
-  const ok=lido && $$('.ck').every(x=>x.checked) && (patro()||document.querySelector('input[name=img]:checked')) && (!conv()||document.querySelector('input[name=anu]:checked')) && codPedido && /^\d{6}$/.test($('#cod').value);
+  const ok=lido && $$('.ck').every(x=>x.checked) && (patro()||document.querySelector('input[name=img]:checked')) && codPedido && /^\d{6}$/.test($('#cod').value);
   $('#aceitar').disabled=!ok;
   $$('.ck').forEach(x=>{ x.disabled=!lido; const l=x.closest('.check'); if(l) l.classList.toggle('locked',!lido); });
   const g=$('#gateHint'); if(g){ g.classList.toggle('hide',lido); if(patro()) g.textContent=tp('gate'); else g.textContent=conv()?tc('As caixas abaixo liberam depois que você rolar os termos acima até o fim, dentro do quadro.','The boxes below unlock once you scroll the terms above all the way to the end, inside the frame.'):tc('As caixas abaixo liberam depois que você rolar o contrato acima até o fim, dentro do quadro.','The boxes below unlock once you scroll the contract above all the way to the end, inside the frame.'); }
@@ -1788,7 +1795,7 @@ $('#aceitar').onclick=async()=>{
   try{
     // O que fica registrado é sempre o texto em português, mesmo quando a pessoa leu em inglês.
     const pt=textoPt();
-    const r=await fn('aceitar',{codigo:$('#cod').value,texto:pt.texto,imagem:patro()?'':document.querySelector('input[name=img]:checked').value,anuncio:conv()?document.querySelector('input[name=anu]:checked').value:'',
+    const r=await fn('aceitar',{codigo:$('#cod').value,texto:pt.texto,imagem:patro()?'':document.querySelector('input[name=img]:checked').value,anuncio:conv()?'Não':'',
       html:pt.html,caixas:$$('.ck').filter(x=>x.checked).map(x=>x.value),ua:navigator.userAgent,fuso:Intl.DateTimeFormat().resolvedOptions().timeZone});
     C.status='aceito'; C.html=pt.html; C.aceito_em=r.aceito_em; C.sha256=r.sha256; C.aceite=r.aceite; mostraFeito(r); $('#feito').scrollIntoView({behavior:'smooth'}); toast(conv()?tc('Termos aceitos.','Terms accepted.'):patro()?tp('aceito'):tc('Contrato aceito.','Contract accepted.'));
   }catch(e){ $('#codErr').textContent=erroC(e.message); $('#codErr').classList.remove('hide'); b.disabled=false; b.textContent=conv()?tc('Aceitar os termos','Accept the terms'):patro()?tp('aceitar'):tc('Aceitar contrato','Accept the contract'); }
