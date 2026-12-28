@@ -1212,7 +1212,7 @@ function textosMembroC(){
   $('#leadM').textContent=tc('Leia com calma. Se tiver qualquer dúvida, fale com o Kayoan antes de aceitar.','Take your time reading. If you have any questions, talk to Kayoan before accepting.');
   $('#corrigir').textContent=tc('Corrigir meus dados','Edit my details'); $('#sumT').textContent=tc('Resumo','Summary');
   $('#contrato').previousElementSibling.textContent=tc('Termos','Terms');
-  if(!lido) $('#readHint').textContent=tc('Role até o fim para liberar o aceite.','Scroll to the end to unlock acceptance.'); else $('#readHint').textContent=tc('Termos lidos até o fim.',"You've read the terms to the end.");
+  $('#readHint').classList.add('hide');
   const ic=$('#imgCard'); ic.querySelector('h2').textContent=tc('Uso de imagem','Use of image');
   ic.querySelector('p').textContent=tc('Você autoriza o uso da sua imagem captada nos encontros para divulgação do The Group?','Do you authorize the use of your image captured at meetups to promote The Group?');
   ic.querySelectorAll('.seg label').forEach(l=>{ const v=l.querySelector('input').value; l.lastChild.textContent=' '+(v==='Sim'?tc('Sim, autorizo','Yes, I authorize it'):tc('Não autorizo',"I don't authorize it")); });
@@ -1417,7 +1417,7 @@ function textosMembroM(){
   $('#leadM').textContent=tc('Leia com calma. Se tiver qualquer dúvida, fale com o Kayoan antes de aceitar.','Take your time reading. If you have any questions, talk to Kayoan before accepting.');
   $('#corrigir').textContent=tc('Corrigir meus dados','Edit my details'); $('#sumT').textContent=tc('Resumo','Summary');
   $('#contrato').previousElementSibling.textContent=tc('Contrato','Contract');
-  if(!lido) $('#readHint').textContent=tc('Role até o fim para liberar o aceite.','Scroll to the end to unlock acceptance.'); else $('#readHint').textContent=tc('Contrato lido até o fim.',"You've read the contract to the end.");
+  $('#readHint').classList.add('hide');
   const ic=$('#imgCard'); ic.querySelector('h2').textContent=tc('Uso de imagem','Use of image');
   ic.querySelector('p').textContent=tc('Você autoriza o uso da sua imagem captada nos encontros e no podcast para divulgação do The Group?','Do you authorize the use of your image captured at meetups and on the podcast to promote The Group?');
   ic.querySelectorAll('.seg label').forEach(l=>{ const v_=l.querySelector('input').value; l.lastChild.textContent=' '+(v_==='Sim'?tc('Sim, autorizo','Yes, I authorize it'):tc('Não autorizo',"I don't authorize it")); });
@@ -1561,7 +1561,7 @@ ${ren?`<p>14.1. This contract replaces the previous membership agreement from th
 }
 
 /* ---------- PÁGINA DO MEMBRO ---------- */
-let D=null, lido=false;
+let D=null, lido=false; // lido: libera as caixas; só o patrocínio precisa rolar até o fim (28/12/2026)
 function show(id){ ['carregando','invalido','preencher','preencherP','preencherC','membro'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id)); }
 function dadosContrato(){ return {...C.dados, id:C.numero, anual:C.anual, renov:C.renovacao, moeda:C.moeda||'BRL', meio:C.meio, condicoes:C.condicoes, tipo:C.tipo, inicio:C.inicio||(C.dados&&C.dados.inicio)||''}; }
 const ehRenov=()=>C&&C.tipo==='renovacao';
@@ -1686,8 +1686,8 @@ function renderContrato(manter=false){
   $('#corrigir').classList.toggle('hide',!(C.modo==='membro'&&C.status==='preenchido'));
   if(C.status==='aceito'||C.status==='pago'){ mostraFeito({aceito_em:C.aceito_em,sha256:C.sha256,aceite:C.aceite}); lido=true; return; }
   $('#aceiteArea').classList.remove('hide'); $('#feito').classList.add('hide');
-  if(manter){ $('#bar').style.width=lido?'100%':'0'; if(lido) $('#readHint').textContent=P?tp('lido'):CV?tc('Termos lidos até o fim.',"You've read the terms to the end."):tc('Contrato lido até o fim.',"You've read the contract to the end."); check(); return; }
-  lido=false; $('#bar').style.width='0'; window.scrollTo(0,0);
+  if(manter){ if(P){ $('#bar').style.width=lido?'100%':'0'; if(lido) $('#readHint').textContent=tp('lido'); } else onScroll(); check(); return; }
+  lido=!P; $('#bar').style.width='0'; window.scrollTo(0,0);
   setTimeout(onScroll,50); check();
 }
 $('#corrigir').onclick=()=>{ conv()?renderFormC():patro()?renderFormP():renderForm(); window.scrollTo(0,0); };
@@ -1752,7 +1752,7 @@ $('#langSw').addEventListener('click',e=>{
 function onScroll(){
   const el=$('#contrato'); const p=(el.scrollTop+el.clientHeight)/el.scrollHeight;
   $('#bar').style.width=Math.min(100,p*100)+'%';
-  if((p>.98 || el.scrollTop+el.clientHeight>=el.scrollHeight-40) && !lido){ lido=true; $('#readHint').textContent=conv()?tc('Termos lidos até o fim.',"You've read the terms to the end."):patro()?tp('lido'):tc('Contrato lido até o fim.',"You've read the contract to the end."); check(); }
+  if((p>.98 || el.scrollTop+el.clientHeight>=el.scrollHeight-40) && !lido){ lido=true; $('#readHint').textContent=tp('lido'); check(); }
 }
 $('#contrato').addEventListener('scroll',onScroll);
 let codPedido=false;
@@ -1764,14 +1764,14 @@ function check(){
   const ok=lido && $$('.ck').every(x=>x.checked) && (patro()||document.querySelector('input[name=img]:checked')) && codPedido && /^\d{6}$/.test($('#cod').value);
   $('#aceitar').disabled=!ok;
   $$('.ck').forEach(x=>{ x.disabled=!lido; const l=x.closest('.check'); if(l) l.classList.toggle('locked',!lido); });
-  const g=$('#gateHint'); if(g){ g.classList.toggle('hide',lido); if(patro()) g.textContent=tp('gate'); else g.textContent=conv()?tc('As caixas abaixo liberam depois que você rolar os termos acima até o fim, dentro do quadro.','The boxes below unlock once you scroll the terms above all the way to the end, inside the frame.'):tc('As caixas abaixo liberam depois que você rolar o contrato acima até o fim, dentro do quadro.','The boxes below unlock once you scroll the contract above all the way to the end, inside the frame.'); }
+  const g=$('#gateHint'); if(g){ g.classList.toggle('hide',lido); if(patro()) g.textContent=tp('gate'); }
 }
 document.addEventListener('change',check);
-/* Caixa travada: explica e leva até o texto */
+/* Caixa travada (só no patrocínio): explica e leva até o texto */
 document.addEventListener('click',e=>{
   const l=e.target.closest&&e.target.closest('#caixasCard .check'); if(!l||lido) return;
   e.preventDefault();
-  toast(patro()?tp('trava'):conv()?tc('Primeiro role os termos até o fim, dentro do quadro. Depois as caixas liberam.','First scroll the terms to the end, inside the frame. Then the boxes unlock.'):tc('Primeiro role o contrato até o fim, dentro do quadro. Depois as caixas liberam.','First scroll the contract to the end, inside the frame. Then the boxes unlock.'));
+  toast(tp('trava'));
   const c=$('#contrato'); c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse');
 },true);
 $('#cod').addEventListener('input',()=>{ $('#cod').value=$('#cod').value.replace(/\D/g,''); $('#codErr').classList.add('hide'); check(); });
